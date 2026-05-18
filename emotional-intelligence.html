@@ -1,0 +1,1642 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Emotional Intelligence — An Interactive Guide</title>
+<meta name="description" content="A research-grounded, interactive guide to Emotional Intelligence: definitions, models (Mayer-Salovey, Goleman, Bar-On), the five pillars, real-life scenarios, a self-assessment, and daily practices." />
+<meta name="theme-color" content="#0f1f2e" />
+
+<style>
+  /* ==========================================================
+     1. DESIGN TOKENS
+     A calm, dual-toned palette. Cool indigo for cognition,
+     warm amber for emotion — the two halves of EI.
+     ========================================================== */
+  :root{
+    --bg:           #f6f4ef;
+    --bg-elev:      #ffffff;
+    --bg-soft:      #ebe6db;
+    --ink:          #0f1f2e;
+    --ink-soft:     #3a4a5b;
+    --ink-mute:     #6b7785;
+    --line:         #d9d3c4;
+
+    --indigo:       #3b3a85;
+    --indigo-soft:  #e8e7f5;
+    --teal:         #1f7a7a;
+    --teal-soft:    #d8eaea;
+    --amber:        #d97a2c;
+    --amber-soft:   #fbe7d3;
+    --rose:         #c0436b;
+    --rose-soft:    #f7dde4;
+    --moss:         #5a7a3a;
+    --moss-soft:    #e3ebd5;
+
+    --focus:        #ff8a3d;
+    --shadow-sm:    0 1px 2px rgba(15,31,46,.06), 0 2px 6px rgba(15,31,46,.05);
+    --shadow-md:    0 4px 14px rgba(15,31,46,.08), 0 12px 28px rgba(15,31,46,.06);
+    --radius-sm:    8px;
+    --radius:       14px;
+    --radius-lg:    22px;
+
+    --maxw:         1080px;
+    --gutter:       clamp(16px, 4vw, 32px);
+    --t-fast:       .18s;
+    --t-base:       .32s;
+    --ease:         cubic-bezier(.2,.7,.2,1);
+
+    --font-serif:   "Iowan Old Style", "Georgia", "Times New Roman", serif;
+    --font-sans:    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Inter, Roboto, sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:           #0f1620;
+      --bg-elev:      #18212e;
+      --bg-soft:      #1f2a3a;
+      --ink:          #ecf1f7;
+      --ink-soft:     #c2cdd9;
+      --ink-mute:     #8a96a4;
+      --line:         #2a3648;
+
+      --indigo:       #a8a6ff;
+      --indigo-soft:  #232347;
+      --teal:         #6fd0d0;
+      --teal-soft:    #173434;
+      --amber:        #f0a864;
+      --amber-soft:   #3a2613;
+      --rose:         #ee8aa6;
+      --rose-soft:    #391a25;
+      --moss:         #b6cf8c;
+      --moss-soft:    #1f2a14;
+      --shadow-md:    0 4px 14px rgba(0,0,0,.4), 0 12px 28px rgba(0,0,0,.3);
+    }
+  }
+
+  /* ==========================================================
+     2. RESET & BASE
+     ========================================================== */
+  *,*::before,*::after{ box-sizing:border-box }
+  html{ scroll-behavior:smooth; scroll-padding-top:88px }
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto }
+    *,*::before,*::after{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important }
+  }
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--font-sans);
+    font-size:17px; line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  img,svg{ max-width:100%; display:block }
+  :focus-visible{
+    outline:3px solid var(--focus);
+    outline-offset:3px;
+    border-radius:4px;
+  }
+
+  /* ==========================================================
+     3. SKIP LINK & SCROLL PROGRESS
+     ========================================================== */
+  .skip-link{
+    position:absolute; left:-9999px; top:8px;
+    background:var(--ink); color:var(--bg); padding:10px 16px;
+    border-radius:8px; z-index:1000; font-weight:600;
+  }
+  .skip-link:focus{ left:8px }
+
+  .scroll-progress{
+    position:fixed; top:0; left:0; right:0; height:3px;
+    background:transparent; z-index:50; pointer-events:none;
+  }
+  .scroll-progress__bar{
+    height:100%; width:0%;
+    background:linear-gradient(90deg, var(--indigo), var(--amber));
+    transition:width .1s linear;
+  }
+
+  /* ==========================================================
+     4. HEADER & NAVIGATION
+     ========================================================== */
+  .site-header{
+    position:sticky; top:0; z-index:40;
+    background:color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .site-header__inner{
+    max-width:var(--maxw); margin:0 auto;
+    padding:14px var(--gutter);
+    display:flex; align-items:center; gap:16px;
+    flex-wrap:wrap;
+  }
+  .brand{
+    display:flex; align-items:center; gap:10px;
+    font-weight:700; font-size:16px; letter-spacing:.01em;
+    color:var(--ink); text-decoration:none;
+  }
+  .brand__mark{
+    width:34px; height:34px; border-radius:50%;
+    background:conic-gradient(from 220deg, var(--indigo), var(--teal), var(--amber), var(--rose), var(--indigo));
+    box-shadow:inset 0 0 0 4px var(--bg-elev);
+    animation:pulse 6s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{ transform:rotate(0deg) scale(1) }
+    50%    { transform:rotate(180deg) scale(1.05) }
+  }
+  .toc{ margin-left:auto }
+  .toc__list{
+    list-style:none; margin:0; padding:0;
+    display:flex; gap:4px; flex-wrap:wrap;
+  }
+  .toc__list a{
+    display:inline-block; padding:6px 12px;
+    border-radius:999px;
+    color:var(--ink-soft); text-decoration:none;
+    font-size:14px; font-weight:500;
+    transition:background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+  }
+  .toc__list a:hover{ background:var(--bg-soft); color:var(--ink) }
+  .toc__list a[aria-current="true"]{
+    background:var(--indigo); color:#fff;
+  }
+  .nav-toggle{
+    display:none;
+    background:var(--bg-soft); border:1px solid var(--line);
+    border-radius:8px; padding:8px 12px;
+    color:var(--ink); cursor:pointer; font-weight:600;
+  }
+  @media (max-width:760px){
+    .nav-toggle{ display:inline-flex; align-items:center; gap:8px; margin-left:auto }
+    .toc{ flex-basis:100%; display:none; margin:0 }
+    .toc.is-open{ display:block }
+    .toc__list{ flex-direction:column; gap:2px; padding:8px 0 }
+    .toc__list a{ display:block }
+  }
+
+  /* ==========================================================
+     5. HERO
+     ========================================================== */
+  .hero{
+    position:relative; overflow:hidden;
+    padding:clamp(48px, 9vw, 96px) var(--gutter) clamp(40px, 6vw, 72px);
+  }
+  .hero__inner{
+    max-width:var(--maxw); margin:0 auto;
+    position:relative; z-index:2;
+  }
+  .hero__eyebrow{
+    display:inline-block;
+    font-size:13px; letter-spacing:.18em; text-transform:uppercase;
+    color:var(--teal); font-weight:700;
+    padding:6px 12px; border-radius:999px;
+    background:var(--teal-soft);
+    margin-bottom:20px;
+  }
+  .hero__title{
+    font-family:var(--font-serif);
+    font-size:clamp(36px, 6.4vw, 72px);
+    line-height:1.05; letter-spacing:-.02em;
+    margin:0 0 18px; font-weight:700;
+  }
+  .hero__title em{
+    font-style:italic;
+    background:linear-gradient(120deg, var(--indigo), var(--amber));
+    -webkit-background-clip:text; background-clip:text;
+    -webkit-text-fill-color:transparent;
+  }
+  .hero__lede{
+    font-size:clamp(18px, 2vw, 22px);
+    color:var(--ink-soft); max-width:62ch;
+    margin:0 0 28px;
+  }
+  .hero__meta{
+    display:flex; gap:10px; flex-wrap:wrap;
+    font-size:14px; color:var(--ink-mute);
+  }
+  .hero__meta span{
+    display:inline-flex; align-items:center; gap:6px;
+    padding:6px 12px; border-radius:999px;
+    background:var(--bg-elev); border:1px solid var(--line);
+  }
+  .hero__shapes{
+    position:absolute; inset:0; z-index:1;
+    pointer-events:none; opacity:.7;
+  }
+  .hero__shapes circle, .hero__shapes path{
+    transform-origin:center; transform-box:fill-box;
+  }
+  .float-1{ animation:float 12s ease-in-out infinite }
+  .float-2{ animation:float 16s ease-in-out infinite reverse }
+  .float-3{ animation:float 20s ease-in-out infinite }
+  @keyframes float{
+    0%,100%{ transform:translate(0,0) }
+    50%    { transform:translate(0,-22px) }
+  }
+
+  /* ==========================================================
+     6. SECTIONS & GENERIC LAYOUT
+     ========================================================== */
+  main{ position:relative }
+  section.guide-section{
+    padding:clamp(56px, 8vw, 96px) var(--gutter);
+    max-width:var(--maxw); margin:0 auto;
+    scroll-margin-top:88px;
+  }
+  section.guide-section + section.guide-section{
+    border-top:1px dashed var(--line);
+  }
+  .section-head{ margin-bottom:36px }
+  .section-head__num{
+    display:inline-block;
+    font-family:var(--font-serif); font-style:italic;
+    color:var(--amber); font-size:18px; margin-bottom:6px;
+  }
+  .section-head__title{
+    font-family:var(--font-serif);
+    font-size:clamp(28px, 4vw, 44px);
+    line-height:1.15; letter-spacing:-.01em;
+    margin:0 0 12px; font-weight:700;
+  }
+  .section-head__sub{
+    color:var(--ink-soft); font-size:clamp(16px, 1.6vw, 19px);
+    max-width:60ch; margin:0;
+  }
+
+  .grid{ display:grid; gap:20px }
+  .grid--2{ grid-template-columns:repeat(2, minmax(0,1fr)) }
+  .grid--3{ grid-template-columns:repeat(3, minmax(0,1fr)) }
+  .grid--4{ grid-template-columns:repeat(4, minmax(0,1fr)) }
+  @media (max-width:780px){
+    .grid--2,.grid--3,.grid--4{ grid-template-columns:1fr }
+  }
+
+  .card{
+    background:var(--bg-elev);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:22px;
+    box-shadow:var(--shadow-sm);
+    transition:transform var(--t-base) var(--ease), box-shadow var(--t-base) var(--ease);
+  }
+  .card:hover{
+    transform:translateY(-3px);
+    box-shadow:var(--shadow-md);
+  }
+  .card h3{
+    font-family:var(--font-serif);
+    margin:0 0 8px; font-size:21px;
+  }
+  .card p{ margin:0; color:var(--ink-soft) }
+
+  .card--accent-indigo{ border-top:4px solid var(--indigo) }
+  .card--accent-teal  { border-top:4px solid var(--teal) }
+  .card--accent-amber { border-top:4px solid var(--amber) }
+  .card--accent-rose  { border-top:4px solid var(--rose) }
+  .card--accent-moss  { border-top:4px solid var(--moss) }
+
+  /* ==========================================================
+     7. TOOLTIP (interactive term)
+     ========================================================== */
+  .term{
+    position:relative;
+    border-bottom:1.5px dotted var(--amber);
+    cursor:help;
+    color:var(--ink); font-weight:500;
+  }
+  .term::after{
+    content:attr(data-tip);
+    position:absolute; left:50%; bottom:calc(100% + 10px);
+    transform:translateX(-50%) translateY(4px);
+    background:var(--ink); color:var(--bg);
+    padding:10px 14px; border-radius:8px;
+    font-size:14px; font-weight:400; line-height:1.45;
+    width:max-content; max-width:280px;
+    opacity:0; pointer-events:none;
+    transition:opacity var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+    box-shadow:var(--shadow-md);
+    z-index:5;
+  }
+  .term::before{
+    content:""; position:absolute; left:50%; bottom:calc(100% + 4px);
+    transform:translateX(-50%) rotate(45deg);
+    width:10px; height:10px; background:var(--ink);
+    opacity:0; transition:opacity var(--t-fast) var(--ease);
+    z-index:5;
+  }
+  .term:hover::after, .term:focus::after,
+  .term:hover::before, .term:focus::before{
+    opacity:1; transform:translateX(-50%) translateY(0);
+  }
+
+  /* ==========================================================
+     8. ACCORDION (the Five Pillars)
+     ========================================================== */
+  .accordion{ display:flex; flex-direction:column; gap:12px }
+  .accordion__item{
+    background:var(--bg-elev);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    overflow:hidden;
+    box-shadow:var(--shadow-sm);
+  }
+  .accordion__btn{
+    width:100%;
+    display:flex; align-items:center; gap:16px;
+    padding:18px 22px;
+    background:transparent; border:none;
+    text-align:left; cursor:pointer;
+    font-family:inherit; color:var(--ink);
+    font-size:18px; font-weight:600;
+    transition:background var(--t-fast) var(--ease);
+  }
+  .accordion__btn:hover{ background:var(--bg-soft) }
+  .accordion__icon{
+    width:42px; height:42px; flex:0 0 42px;
+    border-radius:50%;
+    display:grid; place-items:center;
+    font-size:20px; color:#fff;
+  }
+  .accordion__chev{
+    margin-left:auto; flex:0 0 auto;
+    width:18px; height:18px;
+    transition:transform var(--t-base) var(--ease);
+  }
+  .accordion__btn[aria-expanded="true"] .accordion__chev{
+    transform:rotate(180deg);
+  }
+  .accordion__panel{
+    display:grid; grid-template-rows:0fr;
+    transition:grid-template-rows var(--t-base) var(--ease);
+  }
+  .accordion__panel-inner{ overflow:hidden }
+  .accordion__btn[aria-expanded="true"] + .accordion__panel{
+    grid-template-rows:1fr;
+  }
+  .accordion__body{
+    padding:0 22px 22px;
+    color:var(--ink-soft);
+  }
+  .accordion__body h4{
+    margin:14px 0 6px; color:var(--ink); font-size:15px;
+    text-transform:uppercase; letter-spacing:.08em;
+  }
+  .accordion__body ul{ margin:6px 0 0; padding-left:20px }
+  .accordion__body li{ margin:4px 0 }
+
+  .pillar-1 .accordion__icon{ background:var(--indigo) }
+  .pillar-2 .accordion__icon{ background:var(--teal) }
+  .pillar-3 .accordion__icon{ background:var(--amber) }
+  .pillar-4 .accordion__icon{ background:var(--rose) }
+  .pillar-5 .accordion__icon{ background:var(--moss) }
+
+  /* ==========================================================
+     9. TABS (Models comparison)
+     ========================================================== */
+  .tabs{
+    background:var(--bg-elev);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    overflow:hidden;
+    box-shadow:var(--shadow-sm);
+  }
+  .tabs__list{
+    display:flex; flex-wrap:wrap;
+    border-bottom:1px solid var(--line);
+    background:var(--bg-soft);
+  }
+  .tabs__btn{
+    flex:1 1 auto;
+    padding:14px 18px;
+    background:transparent; border:none;
+    border-bottom:3px solid transparent;
+    font-family:inherit; font-size:15px; font-weight:600;
+    color:var(--ink-soft); cursor:pointer;
+    transition:color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+  }
+  .tabs__btn:hover{ background:var(--bg-elev); color:var(--ink) }
+  .tabs__btn[aria-selected="true"]{
+    color:var(--indigo);
+    border-bottom-color:var(--indigo);
+    background:var(--bg-elev);
+  }
+  .tabs__panel{
+    padding:28px;
+    display:none;
+    animation:fadeIn var(--t-base) var(--ease);
+  }
+  .tabs__panel.is-active{ display:block }
+  @keyframes fadeIn{
+    from{ opacity:0; transform:translateY(6px) }
+    to  { opacity:1; transform:translateY(0) }
+  }
+  .tabs__panel h3{
+    font-family:var(--font-serif);
+    margin:0 0 6px; font-size:24px;
+  }
+  .tabs__panel .author{
+    color:var(--ink-mute); font-style:italic; margin:0 0 18px;
+  }
+  .tabs__panel ul{ padding-left:20px; margin:8px 0 }
+  .branch-list{ list-style:none; padding:0; counter-reset:branch }
+  .branch-list li{
+    position:relative; padding:10px 10px 10px 50px;
+    margin:8px 0; border-radius:10px;
+    background:var(--indigo-soft);
+    counter-increment:branch;
+  }
+  .branch-list li::before{
+    content:counter(branch);
+    position:absolute; left:12px; top:50%;
+    transform:translateY(-50%);
+    width:28px; height:28px; border-radius:50%;
+    background:var(--indigo); color:#fff;
+    display:grid; place-items:center;
+    font-weight:700; font-size:14px;
+  }
+
+  /* ==========================================================
+     10. EMOTION WHEEL (animated SVG)
+     ========================================================== */
+  .wheel-wrap{
+    display:grid; gap:30px;
+    grid-template-columns:1fr 1fr;
+    align-items:center;
+  }
+  @media (max-width:780px){
+    .wheel-wrap{ grid-template-columns:1fr }
+  }
+  .wheel{
+    width:100%; max-width:420px; margin:0 auto;
+    aspect-ratio:1/1;
+    animation:slowSpin 60s linear infinite;
+    transform-origin:center;
+  }
+  @keyframes slowSpin{
+    from{ transform:rotate(0deg) }
+    to  { transform:rotate(360deg) }
+  }
+  .wheel:hover{ animation-play-state:paused }
+  .wheel-slice{
+    transition:opacity var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+    transform-origin:center; transform-box:fill-box;
+    cursor:pointer;
+  }
+  .wheel-slice:hover{ opacity:.78; transform:scale(1.03) }
+  .wheel-label{
+    font-family:var(--font-sans); font-size:11px; font-weight:600;
+    fill:#fff; text-anchor:middle; pointer-events:none;
+  }
+
+  /* ==========================================================
+     11. SCENARIO CARDS (flippable)
+     ========================================================== */
+  .scenario{
+    perspective:1200px;
+    min-height:240px;
+  }
+  .scenario__inner{
+    position:relative;
+    width:100%; height:100%; min-height:240px;
+    transition:transform .6s var(--ease);
+    transform-style:preserve-3d;
+  }
+  .scenario.is-flipped .scenario__inner{ transform:rotateY(180deg) }
+  .scenario__face{
+    position:absolute; inset:0;
+    backface-visibility:hidden;
+    -webkit-backface-visibility:hidden;
+    border-radius:var(--radius);
+    padding:22px;
+    display:flex; flex-direction:column;
+    box-shadow:var(--shadow-sm);
+    border:1px solid var(--line);
+  }
+  .scenario__front{
+    background:var(--bg-elev);
+  }
+  .scenario__back{
+    background:linear-gradient(135deg, var(--indigo-soft), var(--amber-soft));
+    transform:rotateY(180deg);
+  }
+  .scenario__tag{
+    display:inline-block;
+    font-size:12px; letter-spacing:.12em; text-transform:uppercase;
+    font-weight:700; color:var(--indigo); margin-bottom:10px;
+  }
+  .scenario__back .scenario__tag{ color:var(--rose) }
+  .scenario h3{
+    font-family:var(--font-serif);
+    margin:0 0 10px; font-size:20px;
+  }
+  .scenario p{ margin:0 0 12px; color:var(--ink-soft); font-size:15px }
+  .scenario__flip{
+    margin-top:auto; align-self:flex-start;
+    background:transparent; border:1.5px solid currentColor;
+    color:var(--indigo);
+    padding:8px 14px; border-radius:999px;
+    font-family:inherit; font-size:13px; font-weight:600;
+    cursor:pointer;
+    transition:background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+  }
+  .scenario__flip:hover{ background:var(--indigo); color:#fff }
+  .scenario__back .scenario__flip{ color:var(--rose) }
+  .scenario__back .scenario__flip:hover{ background:var(--rose); color:#fff }
+
+  /* ==========================================================
+     12. SELF-ASSESSMENT QUIZ
+     ========================================================== */
+  .quiz{
+    background:linear-gradient(135deg, var(--bg-elev), var(--indigo-soft));
+    border:1px solid var(--line);
+    border-radius:var(--radius-lg);
+    padding:28px;
+    box-shadow:var(--shadow-md);
+  }
+  .quiz__intro{ margin:0 0 18px; color:var(--ink-soft) }
+  .quiz__item{
+    background:var(--bg-elev);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:16px 18px;
+    margin-bottom:12px;
+  }
+  .quiz__q{
+    font-weight:600; margin:0 0 12px; color:var(--ink);
+  }
+  .quiz__scale{
+    display:flex; gap:8px; flex-wrap:wrap;
+  }
+  .quiz__scale label{
+    flex:1 1 auto;
+    display:flex; flex-direction:column; align-items:center; gap:4px;
+    padding:8px 6px;
+    border:1.5px solid var(--line); border-radius:10px;
+    cursor:pointer;
+    transition:all var(--t-fast) var(--ease);
+    font-size:13px; color:var(--ink-soft);
+    user-select:none;
+  }
+  .quiz__scale input{ position:absolute; opacity:0; pointer-events:none }
+  .quiz__scale label:hover{ border-color:var(--indigo); color:var(--ink) }
+  .quiz__scale input:checked + .quiz__num{
+    background:var(--indigo); color:#fff; border-color:var(--indigo);
+  }
+  .quiz__scale label:has(input:checked){
+    border-color:var(--indigo);
+    background:var(--indigo-soft);
+    color:var(--ink);
+  }
+  .quiz__num{
+    width:32px; height:32px; border-radius:50%;
+    border:1.5px solid var(--line);
+    display:grid; place-items:center;
+    font-weight:700;
+    transition:all var(--t-fast) var(--ease);
+  }
+  .quiz__actions{
+    display:flex; gap:12px; flex-wrap:wrap;
+    margin-top:18px;
+  }
+  .btn{
+    padding:12px 22px;
+    border-radius:999px;
+    border:1.5px solid transparent;
+    font-family:inherit; font-size:15px; font-weight:600;
+    cursor:pointer;
+    transition:all var(--t-fast) var(--ease);
+  }
+  .btn--primary{
+    background:var(--ink); color:var(--bg);
+  }
+  .btn--primary:hover{ background:var(--indigo); transform:translateY(-1px) }
+  .btn--ghost{
+    background:transparent; color:var(--ink);
+    border-color:var(--line);
+  }
+  .btn--ghost:hover{ border-color:var(--ink) }
+
+  .quiz__result{
+    margin-top:18px; padding:20px;
+    border-radius:var(--radius);
+    background:var(--bg-elev);
+    border-left:5px solid var(--teal);
+    display:none;
+  }
+  .quiz__result.is-visible{ display:block; animation:fadeIn var(--t-base) var(--ease) }
+  .quiz__result h3{
+    font-family:var(--font-serif); margin:0 0 6px; font-size:22px;
+  }
+  .quiz__score{
+    font-size:42px; font-weight:700; color:var(--indigo);
+    line-height:1; margin:8px 0;
+  }
+  .quiz__bar{
+    height:10px; background:var(--bg-soft);
+    border-radius:999px; overflow:hidden; margin:14px 0;
+  }
+  .quiz__bar-fill{
+    height:100%; width:0%;
+    background:linear-gradient(90deg, var(--rose), var(--amber), var(--moss));
+    border-radius:999px;
+    transition:width 1.2s var(--ease);
+  }
+
+  /* ==========================================================
+     13. PRACTICE LIST
+     ========================================================== */
+  .practice{
+    list-style:none; padding:0; margin:0;
+    display:grid; gap:14px;
+  }
+  .practice li{
+    display:grid; grid-template-columns:50px 1fr;
+    gap:16px; align-items:start;
+    padding:16px 18px;
+    background:var(--bg-elev);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow-sm);
+  }
+  .practice__icon{
+    width:42px; height:42px; border-radius:12px;
+    background:var(--amber-soft); color:var(--amber);
+    display:grid; place-items:center;
+    font-size:22px;
+  }
+  .practice strong{
+    display:block; color:var(--ink);
+    font-size:16px; margin-bottom:2px;
+  }
+  .practice span{ color:var(--ink-soft); font-size:15px }
+
+  /* ==========================================================
+     14. MYTHS (split)
+     ========================================================== */
+  .myth{
+    display:grid; gap:0;
+    grid-template-columns:1fr 1fr;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    overflow:hidden;
+    background:var(--bg-elev);
+    margin-bottom:14px;
+    box-shadow:var(--shadow-sm);
+  }
+  @media (max-width:680px){
+    .myth{ grid-template-columns:1fr }
+  }
+  .myth__side{
+    padding:18px 20px;
+  }
+  .myth__side--bad{
+    background:var(--rose-soft);
+    border-right:1px solid var(--line);
+  }
+  @media (max-width:680px){
+    .myth__side--bad{ border-right:none; border-bottom:1px solid var(--line) }
+  }
+  .myth__label{
+    display:inline-block;
+    font-size:12px; letter-spacing:.12em; text-transform:uppercase;
+    font-weight:700; margin-bottom:6px;
+  }
+  .myth__side--bad .myth__label{ color:var(--rose) }
+  .myth__side--good .myth__label{ color:var(--moss) }
+  .myth__side p{ margin:0; color:var(--ink-soft) }
+
+  /* ==========================================================
+     15. FOOTER
+     ========================================================== */
+  footer.site-footer{
+    border-top:1px solid var(--line);
+    background:var(--bg-soft);
+    padding:48px var(--gutter);
+    margin-top:48px;
+  }
+  .site-footer__inner{
+    max-width:var(--maxw); margin:0 auto;
+    display:grid; gap:20px;
+    grid-template-columns:2fr 1fr;
+  }
+  @media (max-width:680px){
+    .site-footer__inner{ grid-template-columns:1fr }
+  }
+  .site-footer h4{
+    font-family:var(--font-serif);
+    margin:0 0 8px; font-size:18px;
+  }
+  .site-footer p, .site-footer li{
+    color:var(--ink-soft); font-size:14px;
+  }
+  .site-footer ul{ padding-left:20px; margin:0 }
+
+  /* ==========================================================
+     16. MICRO-ANIMATIONS ON SCROLL
+     ========================================================== */
+  .reveal{
+    opacity:0; transform:translateY(18px);
+    transition:opacity .7s var(--ease), transform .7s var(--ease);
+  }
+  .reveal.is-visible{ opacity:1; transform:translateY(0) }
+</style>
+</head>
+
+<body>
+
+<a href="#main" class="skip-link">Skip to main content</a>
+
+<div class="scroll-progress" aria-hidden="true">
+  <div class="scroll-progress__bar" id="scrollBar"></div>
+</div>
+
+<!-- =====================================================
+     HEADER + NAVIGATION
+     ===================================================== -->
+<header class="site-header">
+  <div class="site-header__inner">
+    <a class="brand" href="#top">
+      <span class="brand__mark" aria-hidden="true"></span>
+      <span>EQ&nbsp;<span style="color:var(--ink-mute); font-weight:400">·</span>&nbsp;Guide</span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="primaryNav">
+      <span aria-hidden="true">☰</span> Menu
+    </button>
+    <nav class="toc" id="primaryNav" aria-label="Guide sections">
+      <ul class="toc__list">
+        <li><a href="#what-is-ei">What it is</a></li>
+        <li><a href="#models">Models</a></li>
+        <li><a href="#pillars">Pillars</a></li>
+        <li><a href="#wheel">Emotions</a></li>
+        <li><a href="#scenarios">Scenarios</a></li>
+        <li><a href="#assess">Assess</a></li>
+        <li><a href="#practice">Practice</a></li>
+        <li><a href="#myths">Myths</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<!-- =====================================================
+     HERO
+     ===================================================== -->
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <svg class="hero__shapes" viewBox="0 0 1200 600" aria-hidden="true">
+    <circle class="float-1" cx="120" cy="120" r="80" fill="var(--amber-soft)"/>
+    <circle class="float-2" cx="1050" cy="160" r="120" fill="var(--indigo-soft)"/>
+    <circle class="float-3" cx="980" cy="480" r="60" fill="var(--rose-soft)"/>
+    <path class="float-1" d="M 200 480 Q 280 400 360 480 T 520 480"
+          stroke="var(--teal)" stroke-width="3" fill="none" opacity=".4"/>
+    <circle class="float-2" cx="240" cy="260" r="6" fill="var(--amber)"/>
+    <circle class="float-3" cx="900" cy="320" r="6" fill="var(--rose)"/>
+  </svg>
+  <div class="hero__inner">
+    <span class="hero__eyebrow">An interactive guide</span>
+    <h1 class="hero__title" id="hero-title">
+      <em>Emotional Intelligence</em><br>— the literacy of feeling.
+    </h1>
+    <p class="hero__lede">
+      A research-grounded walk-through of what emotional intelligence is, why it matters,
+      the four scientific models you should know, and the everyday practices that build it.
+      Designed to be read in one sitting, navigated in many.
+    </p>
+    <div class="hero__meta">
+      <span>~18 min read</span>
+      <span>8 sections</span>
+      <span>Self-assessment included</span>
+      <span>Mobile &amp; screen-reader friendly</span>
+    </div>
+  </div>
+</section>
+
+<main id="main">
+
+<!-- =====================================================
+     1 — WHAT IT IS
+     ===================================================== -->
+<section class="guide-section" id="what-is-ei" aria-labelledby="s1-title">
+  <header class="section-head reveal">
+    <span class="section-head__num">Section 01</span>
+    <h2 class="section-head__title" id="s1-title">What is Emotional Intelligence?</h2>
+    <p class="section-head__sub">
+      A working definition before we go deep — written in plain language, anchored in psychology.
+    </p>
+  </header>
+
+  <article class="card reveal" style="padding:28px">
+    <p style="font-size:19px; margin:0 0 16px">
+      <strong>Emotional Intelligence (EI)</strong> — sometimes called <em>Emotional Quotient</em> (EQ) —
+      is the capacity to <span class="term" tabindex="0" data-tip="Noticing an emotion the moment it arises, and naming it accurately, in yourself and in others.">perceive</span>,
+      <span class="term" tabindex="0" data-tip="Reading what an emotion is signalling: a need, a value, a boundary, a threat, an invitation.">understand</span>,
+      <span class="term" tabindex="0" data-tip="Choosing how to express, channel, or transform an emotion rather than being driven by it.">manage</span>, and
+      <span class="term" tabindex="0" data-tip="Deliberately drawing on emotion as information for decisions, creativity, and connection.">use</span>
+      emotions — your own and other people's — in ways that help you think clearly, act wisely, and relate well.
+    </p>
+    <p style="margin:0; color:var(--ink-soft)">
+      The term entered psychology through <strong>Peter Salovey and John D. Mayer (1990)</strong> and
+      reached a wide audience through <strong>Daniel Goleman's 1995 book</strong> of the same name.
+      Since then, research has consistently linked higher EI with better mental health, leadership
+      effectiveness, relationship quality, and academic and professional performance — independent of IQ.
+    </p>
+  </article>
+
+  <div class="grid grid--3" style="margin-top:24px">
+    <article class="card card--accent-indigo reveal">
+      <h3>It is not the opposite of reason.</h3>
+      <p>EI is reason <em>extended</em> to include emotional information. Feelings are data — often the fastest data we have.</p>
+    </article>
+    <article class="card card--accent-amber reveal">
+      <h3>It is learnable.</h3>
+      <p>Unlike IQ, EI is highly trainable across the lifespan. Brains rewire to whatever attention you repeatedly give them.</p>
+    </article>
+    <article class="card card--accent-teal reveal">
+      <h3>It is contextual.</h3>
+      <p>Self-awareness in a calm room is easy. EI is what you can still do when you're tired, criticised, or afraid.</p>
+    </article>
+  </div>
+</section>
+
+<!-- =====================================================
+     2 — MODELS (TABS)
+     ===================================================== -->
+<section class="guide-section" id="models" aria-labelledby="s2-title">
+  <header class="section-head reveal">
+    <span class="section-head__num">Section 02</span>
+    <h2 class="section-head__title" id="s2-title">The four models you should know</h2>
+    <p class="section-head__sub">
+      EI is studied in three traditions — ability, mixed, and trait — plus one influential model from emotion theory.
+      Each lens reveals something the others miss.
+    </p>
+  </header>
+
+  <div class="tabs reveal" role="region" aria-label="EI models comparison">
+    <div class="tabs__list" role="tablist">
+      <button class="tabs__btn" role="tab" id="tab-1" aria-controls="panel-1" aria-selected="true" tabindex="0">Mayer–Salovey</button>
+      <button class="tabs__btn" role="tab" id="tab-2" aria-controls="panel-2" aria-selected="false" tabindex="-1">Goleman</button>
+      <button class="tabs__btn" role="tab" id="tab-3" aria-controls="panel-3" aria-selected="false" tabindex="-1">Bar-On</button>
+      <button class="tabs__btn" role="tab" id="tab-4" aria-controls="panel-4" aria-selected="false" tabindex="-1">Petrides (Trait)</button>
+    </div>
+
+    <div class="tabs__panel is-active" id="panel-1" role="tabpanel" aria-labelledby="tab-1" tabindex="0">
+      <h3>The Four-Branch Ability Model</h3>
+      <p class="author">Salovey &amp; Mayer (1990); Mayer, Salovey &amp; Caruso (2004)</p>
+      <p>Treats EI as a genuine intelligence — a set of cognitive abilities that can be measured with right/wrong answers (the <strong>MSCEIT</strong> test). Branches build on each other.</p>
+      <ol class="branch-list">
+        <li><strong>Perceiving emotions</strong> — accurately identifying emotion in faces, voices, bodies, and art.</li>
+        <li><strong>Using emotions</strong> — harnessing emotion to facilitate thinking (e.g. mild sadness aids careful analysis; mild joy aids brainstorming).</li>
+        <li><strong>Understanding emotions</strong> — knowing causes, blends, and trajectories (resentment is anger held over time).</li>
+        <li><strong>Managing emotions</strong> — regulating one's own and others' emotions to achieve goals.</li>
+      </ol>
+    </div>
+
+    <div class="tabs__panel" id="panel-2" role="tabpanel" aria-labelledby="tab-2" tabindex="0">
+      <h3>The Mixed Model — Four Domains, Twelve Competencies</h3>
+      <p class="author">Goleman (1995, 1998); Goleman &amp; Boyatzis (2017)</p>
+      <p>Practical and workplace-oriented. Combines ability with personality and motivation traits. Organised in a 2×2: <em>self vs. others</em> × <em>recognition vs. regulation</em>.</p>
+      <div class="grid grid--2" style="margin-top:16px">
+        <div class="card card--accent-indigo">
+          <h3>Self-awareness</h3>
+          <p>Emotional self-awareness — recognising one's own emotions and their effects.</p>
+        </div>
+        <div class="card card--accent-teal">
+          <h3>Self-management</h3>
+          <p>Self-control, adaptability, achievement orientation, positive outlook.</p>
+        </div>
+        <div class="card card--accent-amber">
+          <h3>Social awareness</h3>
+          <p>Empathy and organisational awareness — sensing the room.</p>
+        </div>
+        <div class="card card--accent-rose">
+          <h3>Relationship management</h3>
+          <p>Influence, coaching, conflict management, teamwork, inspirational leadership.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs__panel" id="panel-3" role="tabpanel" aria-labelledby="tab-3" tabindex="0">
+      <h3>The Emotional-Social Intelligence Model</h3>
+      <p class="author">Reuven Bar-On (1997, 2006)</p>
+      <p>Blends emotional <em>and social</em> competencies, treating EI as a cross-section of well-being. Five composites:</p>
+      <ul>
+        <li><strong>Intrapersonal</strong> — self-regard, emotional self-awareness, assertiveness, independence, self-actualisation.</li>
+        <li><strong>Interpersonal</strong> — empathy, social responsibility, relationship building.</li>
+        <li><strong>Stress management</strong> — stress tolerance, impulse control.</li>
+        <li><strong>Adaptability</strong> — reality testing, flexibility, problem-solving.</li>
+        <li><strong>General mood</strong> — optimism, happiness.</li>
+      </ul>
+      <p style="margin-top:12px">Measured with the <strong>EQ-i 2.0</strong>, widely used in coaching and HR.</p>
+    </div>
+
+    <div class="tabs__panel" id="panel-4" role="tabpanel" aria-labelledby="tab-4" tabindex="0">
+      <h3>Trait Emotional Intelligence</h3>
+      <p class="author">K. V. Petrides &amp; Furnham (2001)</p>
+      <p>Argues that what self-report questionnaires actually capture is <em>self-perceived</em> emotional ability — a personality trait, not a cognitive capacity. Sits within the Big Five framework.</p>
+      <ul>
+        <li><strong>Well-being</strong> — self-esteem, happiness, optimism.</li>
+        <li><strong>Self-control</strong> — emotion regulation, impulse control, stress management.</li>
+        <li><strong>Emotionality</strong> — empathy, emotion perception &amp; expression, relationships.</li>
+        <li><strong>Sociability</strong> — assertiveness, social awareness, emotion management of others.</li>
+      </ul>
+      <p style="margin-top:12px">Practical takeaway: ability EI predicts what you <em>can</em> do; trait EI predicts what you <em>typically</em> do. Both matter.</p>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================
+     3 — THE FIVE PILLARS (ACCORDION)
+     ===================================================== -->
+<section class="guide-section" id="pillars" aria-labelledby="s3-title">
+  <header class="section-head reveal">
+    <span class="section-head__num">Section 03</span>
+    <h2 class="section-head__title" id="s3-title">The five pillars, examined</h2>
+    <p class="section-head__sub">
+      Goleman's popularisation gives us five working pillars. Tap any pillar to expand its definition,
+      a real-life signal, common pitfalls, and a single practice you can start today.
+    </p>
+  </header>
+
+  <div class="accordion reveal">
+
+    <!-- pillar 1 -->
+    <div class="accordion__item pillar-1">
+      <h3 style="margin:0">
+        <button class="accordion__btn" aria-expanded="true" aria-controls="p1-body">
+          <span class="accordion__icon" aria-hidden="true">1</span>
+          <span>Self-awareness</span>
+          <svg class="accordion__chev" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </h3>
+      <div class="accordion__panel">
+        <div class="accordion__panel-inner">
+          <div class="accordion__body" id="p1-body">
+            <p>The capacity to notice what you are feeling <em>while</em> you are feeling it, name it accurately, and connect it to its trigger and to your values. It is the gateway pillar — without it, the others have nothing to work with.</p>
+            <h4>You can tell it's working when…</h4>
+            <ul>
+              <li>You can name an emotion with more precision than "good" / "bad" / "stressed".</li>
+              <li>You notice a physical signal (jaw, breath, stomach) before the emotion takes you over.</li>
+              <li>You distinguish a passing feeling from a persistent mood.</li>
+            </ul>
+            <h4>Common pitfall</h4>
+            <p>Confusing self-<em>awareness</em> with self-<em>criticism</em>. Awareness observes; criticism judges. Stay descriptive: <em>"I notice tightness in my chest and a thought that I will be exposed,"</em> not <em>"I'm being ridiculous."</em></p>
+            <h4>Practice — the 90-second name-it</h4>
+            <p>Three times a day, pause for 90 seconds. Ask: <em>What am I feeling right now? Where do I feel it in my body? What just happened?</em> Write one sentence. That's it.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- pillar 2 -->
+    <div class="accordion__item pillar-2">
+      <h3 style="margin:0">
+        <button class="accordion__btn" aria-expanded="false" aria-controls="p2-body">
+          <span class="accordion__icon" aria-hidden="true">2</span>
+          <span>Self-regulation</span>
+          <svg class="accordion__chev" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </h3>
+      <div class="accordion__panel">
+        <div class="accordion__panel-inner">
+          <div class="accordion__body" id="p2-body">
+            <p>The capacity to choose your response rather than be chosen by it — to put a small, deliberate gap between stimulus and reaction. Not suppression. Not bottling. <em>Channelling.</em></p>
+            <h4>The neuroscience in one line</h4>
+            <p>The <span class="term" tabindex="0" data-tip="The almond-shaped structure that issues fast threat responses. It can hijack behaviour before the prefrontal cortex catches up.">amygdala</span> reacts in ~200ms; the prefrontal cortex needs ~600ms to update it. Self-regulation is the practice of buying that 400ms.</p>
+            <h4>Three reliable techniques</h4>
+            <ul>
+              <li><strong>Physiological sigh</strong> — two short inhales through the nose, one long exhale. Drops arousal in under a minute.</li>
+              <li><strong>Cognitive reappraisal</strong> — reframe the meaning before you respond. <em>"They are rude" → "They are stretched thin."</em></li>
+              <li><strong>Distance</strong> — speak to yourself in the third person silently. Reduces emotional intensity (Kross et al., 2014).</li>
+            </ul>
+            <h4>Common pitfall</h4>
+            <p>Mistaking regulation for never feeling things strongly. The skilled regulator feels deeply <em>and</em> chooses what to do with it.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- pillar 3 -->
+    <div class="accordion__item pillar-3">
+      <h3 style="margin:0">
+        <button class="accordion__btn" aria-expanded="false" aria-controls="p3-body">
+          <span class="accordion__icon" aria-hidden="true">3</span>
+          <span>Motivation</span>
+          <svg class="accordion__chev" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </h3>
+      <div class="accordion__panel">
+        <div class="accordion__panel-inner">
+          <div class="accordion__body" id="p3-body">
+            <p>The capacity to direct emotional energy toward chosen goals — particularly through <span class="term" tabindex="0" data-tip="Drive that comes from values and meaning rather than reward or fear.">intrinsic motivation</span>, optimism in the face of setbacks, and commitment that survives boredom.</p>
+            <h4>Linked theory</h4>
+            <p>Maps closely onto <strong>Self-Determination Theory</strong> (Deci &amp; Ryan): durable motivation grows from satisfying <em>autonomy</em>, <em>competence</em>, and <em>relatedness</em>.</p>
+            <h4>Real-life signal</h4>
+            <p>You return to the work after the rejection / the bad day / the loud critic, without needing applause to do so.</p>
+            <h4>Practice — the "why ladder"</h4>
+            <p>Take any task. Ask <em>why does this matter?</em> Take that answer, ask <em>why?</em> again. Three rungs is usually enough to find the value beneath the chore.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- pillar 4 -->
+    <div class="accordion__item pillar-4">
+      <h3 style="margin:0">
+        <button class="accordion__btn" aria-expanded="false" aria-controls="p4-body">
+          <span class="accordion__icon" aria-hidden="true">4</span>
+          <span>Empathy</span>
+          <svg class="accordion__chev" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </h3>
+      <div class="accordion__panel">
+        <div class="accordion__panel-inner">
+          <div class="accordion__body" id="p4-body">
+            <p>Empathy is not one thing. Researchers (Davis, 1983; Decety, 2011) distinguish three:</p>
+            <ul>
+              <li><strong>Cognitive empathy</strong> — understanding another's perspective. Useful, can be cold.</li>
+              <li><strong>Affective empathy</strong> — feeling with them. Warm, but exhausting if unmanaged.</li>
+              <li><strong>Compassionate empathy</strong> — understanding + feeling + the impulse to help. The pro version.</li>
+            </ul>
+            <h4>Why it's not "being nice"</h4>
+            <p>Empathy means accuracy first. Being kind to a story you've invented about someone is just projection wearing a smile.</p>
+            <h4>Practice — the 10% question</h4>
+            <p>When someone behaves in a way that surprises or annoys you, ask: <em>"What would have to be true for this to make complete sense to them?"</em> You don't have to agree. You only have to find the 10% that fits.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- pillar 5 -->
+    <div class="accordion__item pillar-5">
+      <h3 style="margin:0">
+        <button class="accordion__btn" aria-expanded="false" aria-controls="p5-body">
+          <span class="accordion__icon" aria-hidden="true">5</span>
+          <span>Social skills</span>
+          <svg class="accordion__chev" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </h3>
+      <div class="accordion__panel">
+        <div class="accordion__panel-inner">
+          <div class="accordion__body" id="p5-body">
+            <p>The applied layer: turning all of the above into <em>quality of relationship</em>. It is what others actually experience of your EI.</p>
+            <h4>Sub-skills worth naming</h4>
+            <ul>
+              <li><strong>Active listening</strong> — listening to understand, not to reply.</li>
+              <li><strong>Calibrated assertiveness</strong> — saying the difficult thing, kindly, on time.</li>
+              <li><strong>Conflict navigation</strong> — separating the person from the position.</li>
+              <li><strong>Repair</strong> — naming and mending small ruptures before they become big ones.</li>
+            </ul>
+            <h4>Practice — the daily repair</h4>
+            <p>At the end of each day, identify one micro-rupture (a curt reply, a missed acknowledgement). Send a one-line repair. Two weeks of this rebuilds most working relationships.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- =====================================================
+     4 — EMOTION WHEEL
+     ===================================================== -->
+<section class="guide-section" id="wheel" aria-labelledby="s4-title">
+  <header class="section-head reveal">
+    <span class="section-head__num">Section 04</span>
+    <h2 class="section-head__title" id="s4-title">Granularity — the wheel of emotions</h2>
+    <p class="section-head__sub">
+      Higher EI begins with a richer vocabulary. Robert Plutchik (1980) proposed eight primary emotions
+      arranged as opposites. The more precisely you can name what you feel, the more skilfully you can act on it.
+    </p>
+  </header>
+
+  <div class="wheel-wrap reveal">
+    <svg class="wheel" viewBox="-110 -110 220 220" role="img" aria-label="Wheel of eight primary emotions">
+      <title>Plutchik's wheel of primary emotions</title>
+      <!-- 8 slices, 45deg each. Colours follow Plutchik's classical mapping. -->
+      <g id="wheelSlices"></g>
+      <circle r="22" fill="var(--bg-elev)" stroke="var(--line)" stroke-width="1"/>
+      <text y="4" text-anchor="middle" font-size="9" font-weight="700" fill="var(--ink)">EMOTIONS</text>
+    </svg>
+    <div>
+      <h3 style="font-family:var(--font-serif); margin:0 0 12px; font-size:24px">Why granularity matters</h3>
+      <p style="margin:0 0 12px; color:var(--ink-soft)">
+        Lisa Feldman Barrett's research on <strong>emotional granularity</strong> shows that people who can
+        distinguish between, say, <em>frustrated</em>, <em>resentful</em>, <em>discouraged</em>, and <em>indignant</em>
+        — rather than lumping all four under "angry" — recover from negative states faster, drink less,
+        and make better decisions under stress.
+      </p>
+      <p style="margin:0; color:var(--ink-soft)">
+        Plutchik's eight (joy, trust, fear, surprise, sadness, disgust, anger, anticipation) are a starting
+        scaffold. Each can vary in intensity and combine with neighbours: anger + disgust = contempt;
+        joy + trust = love; fear + surprise = awe.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================
+     5 — SCENARIOS
+     ===================================================== -->
+<section class="guide-section" id="scenarios" aria-labelledby="s5-title">
+  <header class="section-head reveal">
+    <span class="section-head__num">Section 05</span>
+    <h2 class="section-head__title" id="s5-title">EI in the wild</h2>
+    <p class="section-head__sub">
+      Three everyday scenarios. Read the situation on the front of each card, then flip to see
+      what an emotionally intelligent response could look like — and which pillar it draws on.
+    </p>
+  </header>
+
+  <div class="grid grid--3 reveal">
+
+    <article class="scenario">
+      <div class="scenario__inner">
+        <div class="scenario__face scenario__front">
+          <span class="scenario__tag">Workplace</span>
+          <h3>The harsh feedback email</h3>
+          <p>Your manager sends a critical email at 9pm. You feel a hot wave of defensiveness rising in your chest. Your thumb hovers over <em>Reply</em>.</p>
+          <button class="scenario__flip" aria-expanded="false">See the EI response →</button>
+        </div>
+        <div class="scenario__face scenario__back">
+          <span class="scenario__tag">Self-regulation + Self-awareness</span>
+          <h3>Buy the 400ms.</h3>
+          <p>Name the feeling: <em>defensiveness, mixed with shame.</em> Close the laptop. Sleep on it. In the morning, separate the <strong>fact</strong> from the <strong>tone</strong>: respond to the fact, ask a clarifying question about the tone.</p>
+          <button class="scenario__flip" aria-expanded="false">← Back</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="scenario">
+      <div class="scenario__inner">
+        <div class="scenario__face scenario__front">
+          <span class="scenario__tag">Family</span>
+          <h3>The teenager who slammed the door</h3>
+          <p>Your fifteen-year-old comes home, says nothing, slams the bedroom door. You feel a familiar flare of anger and a quieter pull of worry.</p>
+          <button class="scenario__flip" aria-expanded="false">See the EI response →</button>
+        </div>
+        <div class="scenario__face scenario__back">
+          <span class="scenario__tag">Empathy + Social skills</span>
+          <h3>The 10% question, then a low door.</h3>
+          <p>Don't pursue the slam — pursue the meaning. Twenty minutes later, knock once. <em>"I don't need to know what happened. I'm here when, or if, you want company."</em> Repair, not interrogation.</p>
+          <button class="scenario__flip" aria-expanded="false">← Back</button>
+        </div>
+      </div>
+    </article>
+
+    <article class="scenario">
+      <div class="scenario__inner">
+        <div class="scenario__face scenario__front">
+          <span class="scenario__tag">Self</span>
+          <h3>The Sunday-night dread</h3>
+          <p>It's 8pm Sunday. A thick, unfocused dread sits in your chest. Tomorrow is <em>just another Monday</em> — but the dread is real.</p>
+          <button class="scenario__flip" aria-expanded="false">See the EI response →</button>
+        </div>
+        <div class="scenario__face scenario__back">
+          <span class="scenario__tag">Self-awareness + Motivation</span>
+          <h3>Treat the feeling as data.</h3>
+          <p>Ask the dread what it knows. Often it points at a specific meeting, an unfinished task, a value being violated. The dread isn't the enemy; it's the messenger. Address the message.</p>
+          <button class="scenario__flip" aria-expanded="false">← Back</button>
+        </div>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<!-- =====================================================
+     6 — SELF-ASSESSMENT
+     ===================================================== -->
+<section class="guide-section" id="assess" aria-labelledby="s6-title">
+  <header class="section-head reveal">
+    <span class="section-head__num">Section 06</span>
+    <h2 class="section-head__title" id="s6-title">A short self-assessment</h2>
+    <p class="section-head__sub">
+      Ten statements, each rated 1 (rarely true of me) to 5 (almost always). This is a reflective
+      tool, not a diagnostic test — its value is in the questions you sit with, not the score.
+    </p>
+  </header>
+
+  <form class="quiz reveal" id="quizForm" novalidate aria-labelledby="s6-title">
+    <p class="quiz__intro">Answer instinctively. There are no right answers.</p>
+    <div id="quizItems"></div>
+    <div class="quiz__actions">
+      <button type="submit" class="btn btn--primary">See my reflection</button>
+      <button type="reset" class="btn btn--ghost" id="quizReset">Reset</button>
+    </div>
+    <output class="quiz__result" id="quizResult" aria-live="polite"></output>
+  </form>
+</section>
+
+<!-- =====================================================
+     7 — DAILY PRACTICES
+     ===================================================== -->
+<section class="guide-section" id="practice" aria-labelledby="s7-title">
+  <header class="section-head reveal">
+    <span class="section-head__num">Section 07</span>
+    <h2 class="section-head__title" id="s7-title">Seven small practices that compound</h2>
+    <p class="section-head__sub">
+      EI grows in minutes, not weekends. Pick one. Do it for two weeks before adding another.
+    </p>
+  </header>
+
+  <ol class="practice reveal">
+    <li><span class="practice__icon" aria-hidden="true">①</span><div><strong>Name three feelings before noon.</strong><span>Anywhere, silently. Use precise words: <em>uneasy, content, irritated, hopeful</em>.</span></div></li>
+    <li><span class="practice__icon" aria-hidden="true">②</span><div><strong>One physiological sigh before any hard conversation.</strong><span>Two short inhales, one long exhale. Lowers arousal in seconds.</span></div></li>
+    <li><span class="practice__icon" aria-hidden="true">③</span><div><strong>The 24-hour rule for hot replies.</strong><span>If a message would change a relationship, don't send it the same evening.</span></div></li>
+    <li><span class="practice__icon" aria-hidden="true">④</span><div><strong>The "tell me more" sentence.</strong><span>The cheapest, highest-yield investment in any conversation.</span></div></li>
+    <li><span class="practice__icon" aria-hidden="true">⑤</span><div><strong>One repair per day.</strong><span>A small acknowledgement, sent on time, prevents a thousand resentments.</span></div></li>
+    <li><span class="practice__icon" aria-hidden="true">⑥</span><div><strong>The evening 2-line journal.</strong><span><em>"What did I feel today? What did it want?"</em> Two lines. No more.</span></div></li>
+    <li><span class="practice__icon" aria-hidden="true">⑦</span><div><strong>Once a week, ask for one piece of feedback.</strong><span>Start with someone safe. <em>"What's one thing I could do less of?"</em></span></div></li>
+  </ol>
+</section>
+
+<!-- =====================================================
+     8 — MYTHS
+     ===================================================== -->
+<section class="guide-section" id="myths" aria-labelledby="s8-title">
+  <header class="section-head reveal">
+    <span class="section-head__num">Section 08</span>
+    <h2 class="section-head__title" id="s8-title">Five myths to retire</h2>
+    <p class="section-head__sub">
+      What EI is not, so you can stop apologising for what it is.
+    </p>
+  </header>
+
+  <div class="reveal">
+    <div class="myth">
+      <div class="myth__side myth__side--bad">
+        <span class="myth__label">Myth</span>
+        <p>"Emotional intelligence means always being calm and pleasant."</p>
+      </div>
+      <div class="myth__side myth__side--good">
+        <span class="myth__label">Reality</span>
+        <p>EI includes the courage to be angry on time, the precision to be sad without drowning, the willingness to deliver hard news kindly.</p>
+      </div>
+    </div>
+    <div class="myth">
+      <div class="myth__side myth__side--bad">
+        <span class="myth__label">Myth</span>
+        <p>"You either have EQ or you don't — like IQ."</p>
+      </div>
+      <div class="myth__side myth__side--good">
+        <span class="myth__label">Reality</span>
+        <p>Decades of intervention research show EI improves with deliberate practice in adolescents and adults alike.</p>
+      </div>
+    </div>
+    <div class="myth">
+      <div class="myth__side myth__side--bad">
+        <span class="myth__label">Myth</span>
+        <p>"Empathy means agreeing."</p>
+      </div>
+      <div class="myth__side myth__side--good">
+        <span class="myth__label">Reality</span>
+        <p>Empathy means accuracy. You can deeply understand someone's position and still firmly disagree with it.</p>
+      </div>
+    </div>
+    <div class="myth">
+      <div class="myth__side myth__side--bad">
+        <span class="myth__label">Myth</span>
+        <p>"EI is soft and unmeasurable."</p>
+      </div>
+      <div class="myth__side myth__side--good">
+        <span class="myth__label">Reality</span>
+        <p>Validated instruments exist (MSCEIT, EQ-i 2.0, TEIQue), and EI predicts hard outcomes — leadership effectiveness, team performance, marital stability.</p>
+      </div>
+    </div>
+    <div class="myth">
+      <div class="myth__side myth__side--bad">
+        <span class="myth__label">Myth</span>
+        <p>"More EI is always better."</p>
+      </div>
+      <div class="myth__side myth__side--good">
+        <span class="myth__label">Reality</span>
+        <p>Hyper-attunement to others, without self-anchoring, slides into people-pleasing and burnout. EI without boundaries is a cost.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- =====================================================
+     FOOTER
+     ===================================================== -->
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div>
+      <h4>About this guide</h4>
+      <p>
+        A condensed, evidence-anchored introduction to Emotional Intelligence — built for first-time readers
+        and useful as a refresher for practitioners. The interactions (accordion, tabs, scenarios, quiz) are
+        keyboard-navigable and screen-reader friendly. Reduced motion is honoured automatically.
+      </p>
+    </div>
+    <div>
+      <h4>Foundational sources</h4>
+      <ul>
+        <li>Salovey &amp; Mayer (1990) · Mayer, Salovey &amp; Caruso (2004)</li>
+        <li>Goleman (1995, 1998) · Goleman &amp; Boyatzis (2017)</li>
+        <li>Bar-On (1997, 2006)</li>
+        <li>Petrides &amp; Furnham (2001)</li>
+        <li>Plutchik (1980) · Feldman Barrett (2017)</li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ==========================================================
+   Behaviour
+   ========================================================== */
+(function(){
+  'use strict';
+
+  /* ---- 1. SCROLL PROGRESS ---- */
+  const bar = document.getElementById('scrollBar');
+  const onScroll = () => {
+    const h = document.documentElement;
+    const total = h.scrollHeight - h.clientHeight;
+    const pct = total > 0 ? (h.scrollTop / total) * 100 : 0;
+    bar.style.width = pct + '%';
+  };
+  document.addEventListener('scroll', onScroll, { passive:true });
+  onScroll();
+
+  /* ---- 2. MOBILE NAV TOGGLE ---- */
+  const navToggle = document.getElementById('navToggle');
+  const nav = document.getElementById('primaryNav');
+  navToggle.addEventListener('click', () => {
+    const open = nav.classList.toggle('is-open');
+    navToggle.setAttribute('aria-expanded', String(open));
+  });
+  // Close on link click (mobile)
+  nav.addEventListener('click', e => {
+    if (e.target.matches('a') && nav.classList.contains('is-open')) {
+      nav.classList.remove('is-open');
+      navToggle.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  /* ---- 3. SCROLLSPY (highlight current section in TOC) ---- */
+  const navLinks = Array.from(nav.querySelectorAll('a'));
+  const sections = navLinks
+    .map(a => document.querySelector(a.getAttribute('href')))
+    .filter(Boolean);
+
+  if ('IntersectionObserver' in window) {
+    const spy = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = entry.target.id;
+          navLinks.forEach(a => {
+            const isCur = a.getAttribute('href') === '#' + id;
+            if (isCur) a.setAttribute('aria-current', 'true');
+            else a.removeAttribute('aria-current');
+          });
+        }
+      });
+    }, { rootMargin: '-40% 0px -55% 0px', threshold: 0 });
+    sections.forEach(s => spy.observe(s));
+  }
+
+  /* ---- 4. REVEAL ON SCROLL ---- */
+  const reveals = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    reveals.forEach(el => io.observe(el));
+  } else {
+    reveals.forEach(el => el.classList.add('is-visible'));
+  }
+
+  /* ---- 5. ACCORDION ---- */
+  document.querySelectorAll('.accordion__btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const expanded = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', String(!expanded));
+    });
+  });
+
+  /* ---- 6. TABS (with keyboard support per WAI-ARIA APG) ---- */
+  const tabList = document.querySelector('.tabs__list');
+  if (tabList) {
+    const tabs = Array.from(tabList.querySelectorAll('[role="tab"]'));
+    const panels = tabs.map(t => document.getElementById(t.getAttribute('aria-controls')));
+
+    const activate = (idx) => {
+      tabs.forEach((t, i) => {
+        const active = i === idx;
+        t.setAttribute('aria-selected', String(active));
+        t.setAttribute('tabindex', active ? '0' : '-1');
+        panels[i].classList.toggle('is-active', active);
+      });
+      tabs[idx].focus();
+    };
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => activate(i));
+      tab.addEventListener('keydown', (e) => {
+        let next = -1;
+        if (e.key === 'ArrowRight') next = (i + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft') next = (i - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = tabs.length - 1;
+        if (next > -1) { e.preventDefault(); activate(next); }
+      });
+    });
+  }
+
+  /* ---- 7. SCENARIO FLIP ---- */
+  document.querySelectorAll('.scenario').forEach(card => {
+    const flips = card.querySelectorAll('.scenario__flip');
+    flips.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const flipped = card.classList.toggle('is-flipped');
+        flips.forEach(b => b.setAttribute('aria-expanded', String(flipped)));
+      });
+    });
+  });
+
+  /* ---- 8. EMOTION WHEEL (built dynamically) ---- */
+  const wheelGroup = document.getElementById('wheelSlices');
+  if (wheelGroup) {
+    const emotions = [
+      { name:'Joy',          color:'#f5c542' },
+      { name:'Trust',         color:'#8ec07c' },
+      { name:'Fear',          color:'#3b6f9e' },
+      { name:'Surprise',      color:'#5ab4d8' },
+      { name:'Sadness',       color:'#5d6e9c' },
+      { name:'Disgust',       color:'#9c6dab' },
+      { name:'Anger',         color:'#d97a4d' },
+      { name:'Anticipation',  color:'#e0a14a' }
+    ];
+    const N = emotions.length;
+    const r = 100;
+    const inner = 22;
+    const SVGNS = 'http://www.w3.org/2000/svg';
+    const polar = (angDeg, rad) => {
+      const a = (angDeg - 90) * Math.PI / 180;
+      return [Math.cos(a) * rad, Math.sin(a) * rad];
+    };
+
+    emotions.forEach((emo, i) => {
+      const a0 = (360 / N) * i;
+      const a1 = (360 / N) * (i + 1);
+      const [x0o, y0o] = polar(a0, r);
+      const [x1o, y1o] = polar(a1, r);
+      const [x0i, y0i] = polar(a0, inner);
+      const [x1i, y1i] = polar(a1, inner);
+      const d = [
+        `M ${x0i} ${y0i}`,
+        `L ${x0o} ${y0o}`,
+        `A ${r} ${r} 0 0 1 ${x1o} ${y1o}`,
+        `L ${x1i} ${y1i}`,
+        `A ${inner} ${inner} 0 0 0 ${x0i} ${y0i}`,
+        'Z'
+      ].join(' ');
+
+      const path = document.createElementNS(SVGNS, 'path');
+      path.setAttribute('d', d);
+      path.setAttribute('fill', emo.color);
+      path.setAttribute('class', 'wheel-slice');
+      path.setAttribute('tabindex', '0');
+      path.setAttribute('role', 'button');
+      path.setAttribute('aria-label', emo.name);
+      wheelGroup.appendChild(path);
+
+      const [tx, ty] = polar((a0 + a1) / 2, (r + inner) / 2);
+      const text = document.createElementNS(SVGNS, 'text');
+      text.setAttribute('x', tx);
+      text.setAttribute('y', ty + 3);
+      text.setAttribute('class', 'wheel-label');
+      text.textContent = emo.name;
+      wheelGroup.appendChild(text);
+    });
+  }
+
+  /* ---- 9. QUIZ ---- */
+  const QUESTIONS = [
+    { q: "I can name what I'm feeling with more precision than 'fine' or 'stressed'.",       pillar: 'Self-awareness' },
+    { q: "When I feel a strong emotion, I can pause before I react.",                          pillar: 'Self-regulation' },
+    { q: "I bounce back from setbacks and stay focused on what matters to me.",                pillar: 'Motivation' },
+    { q: "I can tell what someone else is feeling, even when they don't say it.",              pillar: 'Empathy' },
+    { q: "I can have difficult conversations without damaging the relationship.",              pillar: 'Social skills' },
+    { q: "I notice physical signals (tension, breath) before emotions take over.",             pillar: 'Self-awareness' },
+    { q: "I can express disagreement without becoming hostile or shutting down.",              pillar: 'Self-regulation' },
+    { q: "I'm curious about behaviour I find irritating, rather than only judgmental.",        pillar: 'Empathy' },
+    { q: "I repair small ruptures (a curt reply, a missed acknowledgement) the same week.",    pillar: 'Social skills' },
+    { q: "I keep going on work that matters to me even when no one is watching.",              pillar: 'Motivation' }
+  ];
+
+  const itemsHost = document.getElementById('quizItems');
+  if (itemsHost) {
+    const labels = ['Rarely','Sometimes','About half','Often','Almost always'];
+    QUESTIONS.forEach((q, idx) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'quiz__item';
+      wrap.innerHTML = `
+        <p class="quiz__q"><span style="color:var(--ink-mute); margin-right:6px">${idx+1}.</span>${q.q}</p>
+        <fieldset class="quiz__scale" aria-label="Rate from 1 to 5">
+          ${[1,2,3,4,5].map(v => `
+            <label>
+              <input type="radio" name="q${idx}" value="${v}" required>
+              <span class="quiz__num" aria-hidden="true">${v}</span>
+              <span style="font-size:11px; color:var(--ink-mute)">${labels[v-1]}</span>
+            </label>
+          `).join('')}
+        </fieldset>
+      `;
+      itemsHost.appendChild(wrap);
+    });
+
+    const form = document.getElementById('quizForm');
+    const result = document.getElementById('quizResult');
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const data = new FormData(form);
+      let total = 0;
+      const byPillar = {};
+      let answered = 0;
+      QUESTIONS.forEach((q, idx) => {
+        const v = parseInt(data.get('q'+idx), 10);
+        if (!isNaN(v)) {
+          answered++;
+          total += v;
+          byPillar[q.pillar] = (byPillar[q.pillar] || 0) + v;
+        }
+      });
+      if (answered < QUESTIONS.length) {
+        result.classList.add('is-visible');
+        result.innerHTML = `<p style="margin:0; color:var(--rose)"><strong>Almost there.</strong> Please answer all ${QUESTIONS.length} statements before reading the reflection.</p>`;
+        result.scrollIntoView({ behavior:'smooth', block:'center' });
+        return;
+      }
+      const max = QUESTIONS.length * 5;
+      const pct = Math.round((total / max) * 100);
+
+      let band, message;
+      if (pct < 50) {
+        band = 'Building the foundation';
+        message = "Plenty of growth ahead — and that is good news. The fastest gains come from practice 1 in Section 07: name three feelings before noon, every day for two weeks.";
+      } else if (pct < 70) {
+        band = 'Working it out';
+        message = "You have core EI in place. The leverage now is in the harder pillars — likely self-regulation under pressure, or compassionate empathy when you disagree.";
+      } else if (pct < 85) {
+        band = 'Skilled and steady';
+        message = "You navigate emotions well in most settings. The next frontier is precision: emotional granularity, and EI under fatigue.";
+      } else {
+        band = 'Practiced';
+        message = "A high reflective score. Watch the shadow side — high empathy without firm boundaries quietly leads to depletion. Section 08, myth 5, is for you.";
+      }
+
+      // Find lowest pillar
+      const sorted = Object.entries(byPillar).sort((a,b)=>a[1]-b[1]);
+      const weakest = sorted[0][0];
+
+      result.classList.add('is-visible');
+      result.innerHTML = `
+        <h3>${band}</h3>
+        <div class="quiz__score">${pct}<span style="font-size:18px; color:var(--ink-mute)">/100</span></div>
+        <div class="quiz__bar"><div class="quiz__bar-fill" id="quizBarFill"></div></div>
+        <p style="margin:0 0 12px"><strong>Reflection.</strong> ${message}</p>
+        <p style="margin:0; color:var(--ink-soft)"><strong>Pillar to focus on next:</strong>
+          <span style="color:var(--indigo); font-weight:600">${weakest}</span>
+          — re-read its accordion in Section 03 and pick a single practice from Section 07.</p>
+      `;
+      requestAnimationFrame(() => {
+        const f = document.getElementById('quizBarFill');
+        if (f) f.style.width = pct + '%';
+      });
+      result.scrollIntoView({ behavior:'smooth', block:'center' });
+    });
+
+    document.getElementById('quizReset').addEventListener('click', () => {
+      result.classList.remove('is-visible');
+      result.innerHTML = '';
+    });
+  }
+})();
+</script>
+</body>
+</html>
