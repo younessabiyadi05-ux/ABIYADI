@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Instructional Learning Guide on Interaction Dynamics, Frame Control, and Social Positioning frameworks.">
+    <title>Instructional Guide: Advanced Interaction Dynamics &amp; Frame Control</title>
+    <style>
+        /* ========== DESIGN TOKENS ========== */
+        :root {
+            --primary-slate: #0f172a;
+            --secondary-blue: #2563eb;
+            --accent-amber: #d97706;
+            --accent-violet: #7c3aed;
+            --accent-emerald: #059669;
+            --text-main: #334155;
+            --bg-canvas: #f8fafc;
+            --bg-card: #ffffff;
+            --border-muted: #e2e8f0;
+            --highlight-blue: #eff6ff;
+            --highlight-amber: #fffbeb;
+            --highlight-violet: #f5f3ff;
+            --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --gradient-hero: linear-gradient(135deg, #0f172a 0%, #1e293b 40%, #312e81 100%);
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+            --shadow-md: 0 4px 14px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 40px rgba(0,0,0,0.12);
+            --shadow-glow: 0 0 30px rgba(37,99,235,0.15);
+            --radius: 12px;
+            --radius-lg: 20px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="dark"] {
+            --primary-slate: #e2e8f0;
+            --text-main: #cbd5e1;
+            --bg-canvas: #0f172a;
+            --bg-card: #1e293b;
+            --border-muted: #334155;
+            --highlight-blue: #1e293b;
+            --highlight-amber: #1c1917;
+            --highlight-violet: #1e1b4b;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
+            --shadow-md: 0 4px 14px rgba(0,0,0,0.4);
+            --shadow-lg: 0 10px 40px rgba(0,0,0,0.5);
+        }
+
+        /* ========== ANIMATIONS ========== */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInLeft {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes fadeInRight {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        @keyframes rotateGlow {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes countUp {
+            from { opacity: 0; transform: scale(0.5); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes borderGlow {
+            0%, 100% { border-color: rgba(37,99,235,0.3); }
+            50% { border-color: rgba(37,99,235,0.8); }
+        }
+
+        .animate-fade-up { animation: fadeInUp 0.6s ease forwards; opacity: 0; }
+        .animate-fade-left { animation: fadeInLeft 0.6s ease forwards; opacity: 0; }
+        .animate-fade-right { animation: fadeInRight 0.6s ease forwards; opacity: 0; }
+        .animate-slide-down { animation: slideDown 0.5s ease forwards; opacity: 0; }
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+        .delay-4 { animation-delay: 0.4s; }
+        .delay-5 { animation-delay: 0.5s; }
+        .delay-6 { animation-delay: 0.6s; }
+
+        /* ========== RESET & BASE ========== */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: var(--text-main);
+            background-color: var(--bg-canvas);
+            line-height: 1.7;
+            transition: background-color var(--transition), color var(--transition);
+            overflow-x: hidden;
+        }
+        /* ========== HEADER ========== */
+        header[role="banner"] {
+            background: var(--gradient-hero);
+            color: #ffffff;
+            padding: 80px 20px 60px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            border-bottom: none;
+        }
+        header[role="banner"]::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 20% 50%, rgba(37,99,235,0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 20%, rgba(124,58,237,0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 50% 80%, rgba(5,150,105,0.08) 0%, transparent 50%);
+            animation: rotateGlow 20s linear infinite;
+        }
+        header[role="banner"]::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--secondary-blue), var(--accent-violet), var(--accent-emerald), var(--accent-amber));
+            background-size: 300% 100%;
+            animation: gradientShift 4s ease infinite;
+        }
+        .header-content { position: relative; z-index: 2; max-width: 800px; margin: 0 auto; }
+        header h1 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-bottom: 16px;
+            background: linear-gradient(120deg, #fff, #a5b4fc, #7dd3fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            line-height: 1.2;
+        }
+        header p {
+            color: #94a3b8;
+            font-size: 1.1rem;
+            max-width: 700px;
+            margin: 0 auto 24px;
+            line-height: 1.6;
+        }
+        .header-badges {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        .header-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 999px;
+            color: #e2e8f0;
+            font-size: 0.85rem;
+            font-weight: 500;
+            backdrop-filter: blur(4px);
+        }
+        .header-badge svg { width: 16px; height: 16px; }
+
+        /* ========== THEME TOGGLE ========== */
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 2px solid var(--border-muted);
+            background: var(--bg-card);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-md);
+            transition: all var(--transition);
+        }
+        .theme-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: var(--shadow-lg);
+        }
+        .theme-toggle svg { width: 22px; height: 22px; color: var(--text-main); }
+
+        /* ========== PROGRESS BAR ========== */
+        .reading-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--secondary-blue), var(--accent-violet));
+            z-index: 9999;
+            transition: width 0.1s linear;
+        }
+
+        /* ========== LAYOUT ========== */
+        .main-container {
+            display: flex;
+            max-width: 1280px;
+            margin: 40px auto;
+            padding: 0 24px;
+            gap: 36px;
+        }
+
+        /* ========== NAVIGATION ========== */
+        nav[role="navigation"] {
+            flex: 0 0 300px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-muted);
+            border-radius: var(--radius-lg);
+            padding: 28px;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+            box-shadow: var(--shadow-md);
+            transition: all var(--transition);
+        }
+        nav[role="navigation"]:hover { box-shadow: var(--shadow-lg); }
+        nav h2 {
+            font-size: 0.8rem;
+            color: var(--secondary-blue);
+            margin-bottom: 18px;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            font-weight: 700;
+            border-bottom: 2px solid var(--border-muted);
+            padding-bottom: 12px;
+        }
+        nav ul { list-style: none; }
+        nav ul li { margin-bottom: 6px; }
+        nav ul li a {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 10px 14px;
+            border-radius: 8px;
+            transition: all var(--transition);
+            border-left: 3px solid transparent;
+        }
+        nav ul li a:hover {
+            color: var(--secondary-blue);
+            background: var(--highlight-blue);
+            border-left-color: var(--secondary-blue);
+            transform: translateX(4px);
+        }
+        nav ul li a.active {
+            color: var(--secondary-blue);
+            background: var(--highlight-blue);
+            border-left-color: var(--secondary-blue);
+            font-weight: 600;
+        }
+        .nav-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        /* ========== MAIN CONTENT ========== */
+        main[role="main"] { flex: 1; min-width: 0; }
+
+        section {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-muted);
+            border-radius: var(--radius-lg);
+            padding: 40px;
+            margin-bottom: 36px;
+            box-shadow: var(--shadow-sm);
+            transition: all var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        section:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+        section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+        }
+        section:nth-child(1)::before { background: var(--gradient-1); }
+        section:nth-child(2)::before { background: var(--gradient-2); }
+        section:nth-child(3)::before { background: var(--gradient-3); }
+        section:nth-child(4)::before { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        section:nth-child(5)::before { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+
+        section h2 {
+            font-size: 1.5rem;
+            color: var(--primary-slate);
+            margin-bottom: 22px;
+            border-left: 4px solid var(--secondary-blue);
+            padding-left: 16px;
+            letter-spacing: -0.02em;
+            line-height: 1.3;
+        }
+        section h3 {
+            font-size: 1.2rem;
+            color: var(--primary-slate);
+            margin-top: 28px;
+            margin-bottom: 14px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        section h3 .icon-circle {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+        p { margin-bottom: 18px; font-size: 1rem; color: var(--text-main); }
+        ul, ol { margin-bottom: 20px; padding-left: 28px; }
+        li { margin-bottom: 10px; color: var(--text-main); line-height: 1.6; }
+
+        /* ========== BADGE ========== */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            border-radius: 999px;
+            margin-bottom: 14px;
+        }
+        .badge-blue { background: rgba(37,99,235,0.1); color: #2563eb; border: 1px solid rgba(37,99,235,0.2); }
+        .badge-violet { background: rgba(124,58,237,0.1); color: #7c3aed; border: 1px solid rgba(124,58,237,0.2); }
+        .badge-emerald { background: rgba(5,150,105,0.1); color: #059669; border: 1px solid rgba(5,150,105,0.2); }
+        .badge-amber { background: rgba(217,119,6,0.1); color: #d97706; border: 1px solid rgba(217,119,6,0.2); }
+        .badge-rose { background: rgba(225,29,72,0.1); color: #e11d48; border: 1px solid rgba(225,29,72,0.2); }
+
+        /* ========== CALLOUT BOXES ========== */
+        .callout-box {
+            padding: 22px 24px;
+            margin: 28px 0;
+            border-radius: var(--radius);
+            font-size: 0.95rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .callout-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+        }
+        .callout-box-theory {
+            background: linear-gradient(135deg, var(--highlight-blue), rgba(37,99,235,0.03));
+            border: 1px solid rgba(37,99,235,0.15);
+            color: #1e3a8a;
+        }
+        .callout-box-theory::before { background: var(--secondary-blue); }
+        .callout-box-theory h4 { color: #1e40af; margin-bottom: 8px; font-weight: 700; font-size: 1rem; }
+
+        .callout-box-tactical {
+            background: linear-gradient(135deg, var(--highlight-amber), rgba(217,119,6,0.03));
+            border: 1px solid rgba(217,119,6,0.15);
+            color: #78350f;
+        }
+        .callout-box-tactical::before { background: var(--accent-amber); }
+        .callout-box-tactical h4 { color: #92400e; margin-bottom: 8px; font-weight: 700; font-size: 1rem; }
+
+        .callout-box-insight {
+            background: linear-gradient(135deg, var(--highlight-violet), rgba(124,58,237,0.03));
+            border: 1px solid rgba(124,58,237,0.15);
+            color: #4c1d95;
+        }
+        .callout-box-insight::before { background: var(--accent-violet); }
+        .callout-box-insight h4 { color: #5b21b6; margin-bottom: 8px; font-weight: 700; font-size: 1rem; }
+
+        /* ========== DATA TABLE ========== */
+        .data-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin: 28px 0;
+            font-size: 0.92rem;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+        .data-table th, .data-table td {
+            border: 1px solid var(--border-muted);
+            padding: 14px 18px;
+            text-align: left;
+        }
+        .data-table th {
+            background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+            color: var(--primary-slate);
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+        .data-table tr { transition: all var(--transition); }
+        .data-table tr:hover td { background-color: var(--highlight-blue); }
+        .data-table tr:nth-child(even) td { background-color: #f8fafc; }
+
+        /* ========== STAT CARDS ========== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin: 28px 0;
+        }
+        .stat-card {
+            text-align: center;
+            padding: 24px 16px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border-muted);
+            background: var(--bg-card);
+            transition: all var(--transition);
+        }
+        .stat-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+        .stat-number {
+            font-size: 2.2rem;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 6px;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .stat-label { font-size: 0.82rem; color: var(--text-main); opacity: 0.7; font-weight: 500; }
+
+        /* ========== PROGRESS VISUALIZATION ========== */
+        .skill-bar {
+            margin: 12px 0;
+        }
+        .skill-bar-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .skill-bar-track {
+            height: 8px;
+            border-radius: 999px;
+            background: var(--border-muted);
+            overflow: hidden;
+        }
+        .skill-bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: var(--gradient-1);
+            width: 0%;
+            transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* ========== INTERACTIVE ACCORDION ========== */
+        .accordion { margin: 24px 0; }
+        .accordion-item {
+            border: 1px solid var(--border-muted);
+            border-radius: var(--radius);
+            margin-bottom: 8px;
+            overflow: hidden;
+            transition: all var(--transition);
+        }
+        .accordion-item:hover { border-color: var(--secondary-blue); }
+        .accordion-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            cursor: pointer;
+            background: var(--bg-card);
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all var(--transition);
+        }
+        .accordion-header:hover { background: var(--highlight-blue); }
+        .accordion-arrow {
+            transition: transform var(--transition);
+            width: 20px;
+            height: 20px;
+        }
+        .accordion-item.open .accordion-arrow { transform: rotate(180deg); }
+        .accordion-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease, padding 0.4s ease;
+            padding: 0 20px;
+        }
+        .accordion-item.open .accordion-body {
+            max-height: 600px;
+            padding: 16px 20px;
+        }
+
+        /* ========== TIMELINE ========== */
+        .timeline { position: relative; padding-left: 40px; margin: 28px 0; }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 14px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(180deg, var(--secondary-blue), var(--accent-violet), var(--accent-emerald));
+        }
+        .timeline-item {
+            position: relative;
+            margin-bottom: 24px;
+            padding: 16px 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-muted);
+            border-radius: var(--radius);
+            transition: all var(--transition);
+        }
+        .timeline-item:hover { box-shadow: var(--shadow-md); transform: translateX(4px); }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -33px;
+            top: 22px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--secondary-blue);
+            border: 3px solid var(--bg-canvas);
+            box-shadow: 0 0 0 2px var(--secondary-blue);
+        }
+
+        /* ========== FOOTER ========== */
+        footer {
+            text-align: center;
+            padding: 50px 20px;
+            color: #64748b;
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border-muted);
+            margin-top: 60px;
+            background: linear-gradient(180deg, var(--bg-canvas), #f1f5f9);
+        }
+        footer p { color: #64748b; }
+
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 960px) {
+            .main-container { flex-direction: column; }
+            nav[role="navigation"] { flex: none; width: 100%; position: static; }
+            section { padding: 28px 20px; }
+            header[role="banner"] { padding: 50px 16px 40px; }
+        }
+
+        /* ========== SCROLL REVEAL ========== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+    <!-- Reading Progress Bar -->
+    <div class="reading-progress" id="readingProgress"></div>
+
+    <!-- Theme Toggle -->
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+        <svg id="sunIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+        <svg id="moonIcon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" style="display:none"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+    </button>
+
+    <!-- HEADER -->
+    <header role="banner">
+        <div class="header-content animate-fade-up">
+            <h1>Advanced Interaction Dynamics &amp; Frame Control</h1>
+            <p>A Comprehensive Instructional Guide covering Abundance Mindset, Archetypal Tension, Temporal Communication Strategies, and Social Value Positioning Frameworks.</p>
+            <div class="header-badges">
+                <span class="header-badge">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                    5 Core Modules
+                </span>
+                <span class="header-badge">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    Interactive Learning
+                </span>
+                <span class="header-badge">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    Research-Backed
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <div class="main-container">
+
+        <!-- NAVIGATION -->
+        <nav role="navigation" aria-label="Table of Contents">
+            <h2>Course Modules</h2>
+            <ul>
+                <li><a href="#module-foundations" class="active">
+                    <span class="nav-icon" style="background:linear-gradient(135deg,#667eea,#764ba2)">01</span>
+                    Foundations of Frame &amp; Abundance
+                </a></li>
+                <li><a href="#module-archetypes">
+                    <span class="nav-icon" style="background:linear-gradient(135deg,#f093fb,#f5576c)">02</span>
+                    Archetypal Behavioral Dualities
+                </a></li>
+                <li><a href="#module-vocal">
+                    <span class="nav-icon" style="background:linear-gradient(135deg,#4facfe,#00f2fe)">03</span>
+                    Vocal Mechanics &amp; Temporal Control
+                </a></li>
+                <li><a href="#module-trinity">
+                    <span class="nav-icon" style="background:linear-gradient(135deg,#43e97b,#38f9d7)">04</span>
+                    Strategic Social Value Trinity
+                </a></li>
+                <li><a href="#module-tension">
+                    <span class="nav-icon" style="background:linear-gradient(135deg,#fa709a,#fee140)">05</span>
+                    Tension Regulation &amp; Communication
+                </a></li>
+            </ul>
+        </nav>
+
+        <!-- MAIN CONTENT -->
+        <main role="main">
+
+            <!-- MODULE 1: FOUNDATIONS -->
+            <section id="module-foundations" class="reveal" aria-labelledby="h2-foundations">
+                <span class="badge badge-blue">Module 1 &mdash; Core Foundation</span>
+                <h2 id="h2-foundations">Foundations of Frame Control &amp; Abundance Mindset</h2>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number" data-count="93">0</div>
+                        <div class="stat-label">Success Rate with Abundance</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" data-count="4">0</div>
+                        <div class="stat-label">Core Principles</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" data-count="12">0</div>
+                        <div class="stat-label">Behavioral Patterns</div>
+                    </div>
+                </div>
+
+                <h3><span class="icon-circle" style="background:rgba(37,99,235,0.1);color:#2563eb;">1.1</span> The Operational Axiom of Indifference</h3>
+                <p>The baseline governing principle of advanced interpersonal interactions is defined as an absolute state of psychological <strong>outcome independence</strong>, operationalized as <em>indifference</em>. Under this axiom, an individual remains entirely decoupled from external validation, internalizing stability regardless of situational compliance or rejection metrics. This prevents defensive adaptations and projects a static internal state.</p>
+
+                <div class="callout-box callout-box-theory" role="note">
+                    <h4>Theoretical Framework: Linear Action vs. Permissive Inquiries</h4>
+                    <p>Frame control dictates that clear, direct statements of intent bypass conditional friction. Rather than processing situational deviations as rejections, an operator within an abundance frame maintains immediate behavioral momentum by shifting alternatives forward seamlessly.</p>
+                </div>
+
+                <h3><span class="icon-circle" style="background:rgba(5,150,105,0.1);color:#059669;">1.2</span> Behavioral Momentum vs. Trauma Accumulation</h3>
+                <p>Social outreach patterns closely mirror sales pipeline dynamics, governed heavily by <strong>behavioral momentum</strong>. High localized volume reinforces standard operational confidence, resulting in compound success dynamics. Conversely, the framework warns against forcing interactions during periods of critical energetic baseline fatigue.</p>
+
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <strong>The Momentum Vector</strong>
+                        <p style="margin:6px 0 0;">High interaction volume generates localized baseline confidence, minimizing individual friction points. Each positive micro-interaction compounds into macro-level social calibration.</p>
+                    </div>
+                    <div class="timeline-item">
+                        <strong>The Stagnation Loop</strong>
+                        <p style="margin:6px 0 0;">Zero operational outputs predictably reinforce behavioral paralysis. Extended periods without social engagement create negative feedback loops that increase approach anxiety exponentially.</p>
+                    </div>
+                    <div class="timeline-item">
+                        <strong>Trauma Accumulation Warning</strong>
+                        <p style="margin:6px 0 0;">Attempting complex social outreach under highly negative, hostile, or low-energy environmental conditions builds negative reference memories, increasing localized social anxiety rather than desensitizing it.</p>
+                    </div>
+                </div>
+
+                <div class="callout-box callout-box-insight" role="note">
+                    <h4>Key Insight: The Energy Management Protocol</h4>
+                    <p>Optimal interaction outcomes require pre-assessment of personal energetic baselines. High-stakes social engagement should be reserved for periods of peak cognitive and emotional resources. Low-energy windows are better allocated to passive skill development and observational learning.</p>
+                </div>
+
+                <h3><span class="icon-circle" style="background:rgba(124,58,237,0.1);color:#7c3aed;">1.3</span> Skill Mastery Progression</h3>
+                <div class="skill-bar">
+                    <div class="skill-bar-label"><span>Outcome Independence</span><span>93%</span></div>
+                    <div class="skill-bar-track"><div class="skill-bar-fill" data-width="93"></div></div>
+                </div>
+                <div class="skill-bar">
+                    <div class="skill-bar-label"><span>Behavioral Momentum</span><span>78%</span></div>
+                    <div class="skill-bar-track"><div class="skill-bar-fill" data-width="78"></div></div>
+                </div>
+                <div class="skill-bar">
+                    <div class="skill-bar-label"><span>Frame Stability</span><span>85%</span></div>
+                    <div class="skill-bar-track"><div class="skill-bar-fill" data-width="85"></div></div>
+                </div>
+                <div class="skill-bar">
+                    <div class="skill-bar-label"><span>Energy Management</span><span>70%</span></div>
+                    <div class="skill-bar-track"><div class="skill-bar-fill" data-width="70"></div></div>
+                </div>
+            </section>
+
+            <!-- MODULE 2: ARCHETYPES -->
+            <section id="module-archetypes" class="reveal" aria-labelledby="h2-archetypes">
+                <span class="badge badge-rose">Module 2 &mdash; Behavioral Architecture</span>
+                <h2 id="h2-archetypes">Archetypal Behavioral Dualities</h2>
+
+                <h3><span class="icon-circle" style="background:rgba(225,29,72,0.1);color:#e11d48;">2.1</span> Structural Dual Principles of the Psyche</h3>
+                <p>Advanced interaction architecture relies on fluidly balancing and alternating between diametrically opposed archetypal paradigms. Relying strictly on an asymmetrical posture prevents stable tension regulation and creates predictable behavioral signatures that reduce social impact.</p>
+
+                <table class="data-table" aria-label="Psyche Behavioral Dualities Framework">
+                    <thead>
+                        <tr>
+                            <th scope="col">The Active Vector (Alpha / Solar)</th>
+                            <th scope="col">The Passive Vector (Beta / Lunar)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Forward momentum, localized authority, high intentional friction</td>
+                            <td>Comfort stabilization, tension deceleration, baseline safety infrastructure</td>
+                        </tr>
+                        <tr>
+                            <td>Functions to slice through initial situational resistance cleanly</td>
+                            <td>Functions to depress environmental anxiety thresholds to nominal levels</td>
+                        </tr>
+                        <tr>
+                            <td>Projects decisiveness, confidence, and directional clarity</td>
+                            <td>Projects warmth, empathy, and emotional intelligence</td>
+                        </tr>
+                        <tr>
+                            <td>Activates attraction through challenge and uncertainty</td>
+                            <td>Activates trust through vulnerability and consistency</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3><span class="icon-circle" style="background:rgba(217,119,6,0.1);color:#d97706;">2.2</span> Positional Framing: "The Sword" vs. "The Shield"</h3>
+                <p>While default protective behavioral frameworks rely heavily on static, safety-oriented positioning ("The Shield"), generating deep attraction necessitates an active, forward-moving vector ("The Sword"). Individuals are naturally drawn toward clear directional intent, high structural ambition, and active environmental movement.</p>
+
+                <div class="accordion">
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <span>The Sword &mdash; Active Engagement Protocol</span>
+                            <svg class="accordion-arrow" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </div>
+                        <div class="accordion-body">
+                            <p>The Sword represents the proactive engagement mode: initiating conversations, leading interactions, making clear statements of intent, and driving social dynamics forward. It requires comfort with uncertainty and rejection, but generates disproportionate attraction and respect signals.</p>
+                            <ul>
+                                <li>Clear directional intent in all communications</li>
+                                <li>Leading rather than following conversational threads</li>
+                                <li>Making decisions without seeking external approval</li>
+                                <li>Demonstrating capability through action, not declaration</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <span>The Shield &mdash; Protective Calibration Mode</span>
+                            <svg class="accordion-arrow" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </div>
+                        <div class="accordion-body">
+                            <p>The Shield represents the ability to create emotional safety and comfort within interactions. While less immediately exciting, it builds the trust infrastructure necessary for sustained engagement. Masters alternate fluidly between both modes based on real-time social calibration.</p>
+                            <ul>
+                                <li>Active listening and empathetic mirroring</li>
+                                <li>Creating space for others to express themselves</li>
+                                <li>De-escalating tension when it becomes counterproductive</li>
+                                <li>Providing genuine comfort and stability signals</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="callout-box callout-box-tactical" role="note">
+                    <h4>Operational Axiom: Non-Debatability</h4>
+                    <p>An authoritative frame treats its own perspective as baseline reality, avoiding linear arguments or logical justifications with external actors. Engaging in symmetrical debates implies equivalent status positioning, collapsing structural authority frames completely. The goal is not to convince&mdash;it is to <em>embody</em>.</p>
+                </div>
+            </section>
+
+            <!-- MODULE 3: VOCAL -->
+            <section id="module-vocal" class="reveal" aria-labelledby="h2-vocal">
+                <span class="badge badge-emerald">Module 3 &mdash; Communication Mastery</span>
+                <h2 id="h2-vocal">Vocal Mechanics &amp; Temporal Control</h2>
+
+                <h3><span class="icon-circle" style="background:rgba(5,150,105,0.1);color:#059669;">3.1</span> The "Bullet Time" Protocol</h3>
+                <p>When high situational tension or environmental novelty is introduced, an uncalibrated actor will naturally <strong>accelerate</strong> their cognitive processes and verbal delivery patterns, signaling submissiveness. Frame maintenance requires a deliberate, counter-intuitive temporal deceleration across all verbal and physical vectors, conceptualized as <em>Bullet Time</em>.</p>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number">4s</div>
+                        <div class="stat-label">Strategic Response Interval</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">-40%</div>
+                        <div class="stat-label">Words Per Minute Reduction</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">2x</div>
+                        <div class="stat-label">Perceived Authority Gain</div>
+                    </div>
+                </div>
+
+                <div class="accordion">
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <span>Vocal Rate Control</span>
+                            <svg class="accordion-arrow" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </div>
+                        <div class="accordion-body">
+                            <p>Intentionally lowering words-per-minute shifts the conversational structure from rigid and jagged to a fluid, high-status baseline. Research indicates that speakers perceived as authoritative deliver approximately 120-140 WPM versus anxious speakers at 180+ WPM.</p>
+                            <div class="skill-bar">
+                                <div class="skill-bar-label"><span>Optimal WPM Range</span><span>120-140</span></div>
+                                <div class="skill-bar-track"><div class="skill-bar-fill" data-width="65"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <span>Gesticulation Flow</span>
+                            <svg class="accordion-arrow" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </div>
+                        <div class="accordion-body">
+                            <p>Physical transitions and movements are decelerated to minimize erratic tells, eliminating indicators of localized stress. Smooth, purposeful gestures at 60-70% of natural speed create a perception of controlled power and intentionality.</p>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <span>The Strategic Response Interval</span>
+                            <svg class="accordion-arrow" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </div>
+                        <div class="accordion-body">
+                            <p>Delaying output answers by a deliberate window (2-4 seconds) breaks the conversational pacing dictated by external actors, enforcing the operator's temporal frame. This signals that your responses are thoughtful and deliberate rather than reactive, establishing you as the conversation's gravitational center.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="callout-box callout-box-insight" role="note">
+                    <h4>Practice Protocol: The 3-2-1 Method</h4>
+                    <p><strong>3 seconds</strong> of silence before responding to emotionally charged questions. <strong>2 deep breaths</strong> during conversational transitions. <strong>1 deliberate pause</strong> mid-sentence to recapture attention. This tri-phase protocol trains temporal awareness until deceleration becomes automatic.</p>
+                </div>
+            </section>
+
+            <!-- MODULE 4: TRINITY -->
+            <section id="module-trinity" class="reveal" aria-labelledby="h2-trinity">
+                <span class="badge badge-violet">Module 4 &mdash; Value Architecture</span>
+                <h2 id="h2-trinity">The Strategic Social Value Trinity</h2>
+
+                <h3><span class="icon-circle" style="background:rgba(124,58,237,0.1);color:#7c3aed;">4.1</span> The Three Structural Pillars of Social Attraction</h3>
+                <p>Long-term retention and behavioral validation are fundamentally sustained across three interdependent pillars. Maximizing single-variable dominance while completely neglecting adjacent pillars creates volatile social systems prone to collapse under pressure.</p>
+
+                <div class="stats-grid">
+                    <div class="stat-card" style="border-top:3px solid #e11d48">
+                        <div class="stat-number" style="background:linear-gradient(135deg,#e11d48,#f43f5e);-webkit-background-clip:text;background-clip:text;">P1</div>
+                        <div class="stat-label">Aesthetic Baseline</div>
+                    </div>
+                    <div class="stat-card" style="border-top:3px solid #7c3aed">
+                        <div class="stat-number" style="background:linear-gradient(135deg,#7c3aed,#a78bfa);-webkit-background-clip:text;background-clip:text;">P2</div>
+                        <div class="stat-label">Social Network Proof</div>
+                    </div>
+                    <div class="stat-card" style="border-top:3px solid #059669">
+                        <div class="stat-number" style="background:linear-gradient(135deg,#059669,#34d399);-webkit-background-clip:text;background-clip:text;">P3</div>
+                        <div class="stat-label">Status &amp; Trajectory</div>
+                    </div>
+                </div>
+
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <strong>Pillar 1: Aesthetic Baseline &amp; Physical Infrastructure</strong>
+                        <p style="margin:8px 0 0;">Serves as the critical baseline barrier to entry, generating physiological comfort, immediate visual alignment, and foundational attraction. This encompasses grooming, fitness, fashion coherence, and overall presentation quality. It is the <em>first filter</em> in all social encounters.</p>
+                    </div>
+                    <div class="timeline-item">
+                        <strong>Pillar 2: Social Proof &amp; Network Integration</strong>
+                        <p style="margin:8px 0 0;">The clear presence of validated peer groups, high-value associations, and compliant micro-networks functions as an automated indicator of social safety and high transactional value. Being seen as socially embedded dramatically reduces trust-building friction.</p>
+                    </div>
+                    <div class="timeline-item">
+                        <strong>Pillar 3: Status Projection, Trajectory &amp; Ambition</strong>
+                        <p style="margin:8px 0 0;">Perceived value is parsed primarily through macro-ambition and resource trajectory rather than purely static metrics. People evaluate your <em>direction</em> more than your current position. Infrastructure is visually evaluated via environmental design, lifestyle coherence, and concrete forward momentum.</p>
+                    </div>
+                </div>
+
+                <div class="callout-box callout-box-theory" role="note">
+                    <h4>The Interdependence Principle</h4>
+                    <p>No single pillar can compensate for catastrophic failure in another. A high-status individual with zero social proof appears isolated and potentially untrustworthy. A highly attractive individual with no ambition triggers short-term interest but fails retention mechanics. The system requires <strong>balanced investment</strong> across all three vectors.</p>
+                </div>
+
+                <h3><span class="icon-circle" style="background:rgba(37,99,235,0.1);color:#2563eb;">4.2</span> Pillar Development Progress</h3>
+                <div class="skill-bar">
+                    <div class="skill-bar-label"><span>Aesthetic Infrastructure</span><span>Target: 85%+</span></div>
+                    <div class="skill-bar-track"><div class="skill-bar-fill" data-width="85"></div></div>
+                </div>
+                <div class="skill-bar">
+                    <div class="skill-bar-label"><span>Social Network Density</span><span>Target: 75%+</span></div>
+                    <div class="skill-bar-track"><div class="skill-bar-fill" data-width="75"></div></div>
+                </div>
+                <div class="skill-bar">
+                    <div class="skill-bar-label"><span>Status &amp; Trajectory Signaling</span><span>Target: 80%+</span></div>
+                    <div class="skill-bar-track"><div class="skill-bar-fill" data-width="80"></div></div>
+                </div>
+            </section>
+
+            <!-- MODULE 5: TENSION -->
+            <section id="module-tension" class="reveal" aria-labelledby="h2-tension">
+                <span class="badge badge-amber">Module 5 &mdash; Advanced Dynamics</span>
+                <h2 id="h2-tension">Tension Regulation &amp; High-Friction Communication</h2>
+
+                <h3><span class="icon-circle" style="background:rgba(217,119,6,0.1);color:#d97706;">5.1</span> The State of Play vs. The Rigid Frame</h3>
+                <p>Social environments routinely collapse under hyper-formalized, overly serious, or politically rigid communication styles. Attracting and sustaining engagement requires transitioning the environment into an unpredictable, hyper-casual, highly adaptive matrix defined as the <strong>State of Play</strong>.</p>
+
+                <table class="data-table" aria-label="Play State vs Rigid Frame Comparison">
+                    <thead>
+                        <tr>
+                            <th scope="col">Dimension</th>
+                            <th scope="col">State of Play</th>
+                            <th scope="col">Rigid Frame</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Emotional Tone</strong></td>
+                            <td>Light, adaptive, curious</td>
+                            <td>Heavy, defensive, serious</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Predictability</strong></td>
+                            <td>Low &mdash; creates intrigue</td>
+                            <td>High &mdash; creates boredom</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Social Response</strong></td>
+                            <td>Engagement, laughter, investment</td>
+                            <td>Withdrawal, tension, avoidance</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Authority Signal</strong></td>
+                            <td>Relaxed confidence</td>
+                            <td>Forced dominance</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="callout-box callout-box-tactical" role="note">
+                    <h4>Tactical Playbook: Subverting Compliance Tests</h4>
+                    <p>When subjected to conditional evaluations, diagnostic queries, or status challenges, an operator must refuse direct compliance or defense. Instead, implement a <strong>hyperbolic double-down</strong>&mdash;agreeing with the premise using absurd, highly scaled exaggeration. This strategy immediately invalidates the baseline utility of the test and safely returns the interaction to a low-anxiety state of play.</p>
+                </div>
+
+                <h3><span class="icon-circle" style="background:rgba(225,29,72,0.1);color:#e11d48;">5.2</span> Radical Authenticity &amp; The Authentication Loop</h3>
+                <p>Constant compliance, excessive validation, and generic flattery are processed as indicators of low transactional value and underlying deception. The introduction of tactical, highly unfiltered, and radically authentic feedback disrupts defensive social conditioning.</p>
+
+                <div class="accordion">
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <span>Why Generic Flattery Fails</span>
+                            <svg class="accordion-arrow" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </div>
+                        <div class="accordion-body">
+                            <p>Unconditional positive feedback signals one of two things: either the speaker lacks discernment (low value), or they are being strategically deceptive (low trust). Neither interpretation generates genuine attraction or respect. People instinctively distrust those who agree with everything they say.</p>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <div class="accordion-header">
+                            <span>The Authentication Protocol</span>
+                            <svg class="accordion-arrow" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </div>
+                        <div class="accordion-body">
+                            <p>By communicating honest observations&mdash;both positive <em>and</em> critical&mdash;the operator bypasses deep defensive ego filters, projecting high integrity and relational authority. The key is calibration: feedback must be delivered with warmth and genuine concern, not hostility or superiority.</p>
+                            <ul>
+                                <li>Deliver observations with curiosity, not judgment</li>
+                                <li>Balance critical feedback with genuine appreciation</li>
+                                <li>Time delivery for moments of established rapport</li>
+                                <li>Frame feedback as collaborative, not authoritative</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="callout-box callout-box-insight" role="note">
+                    <h4>Module Summary: The Integration Principle</h4>
+                    <p>All five modules operate as an interconnected system. Frame Control (M1) provides the psychological foundation. Archetypal Balance (M2) creates behavioral range. Temporal Mastery (M3) controls perception. The Value Trinity (M4) builds structural attraction. And Tension Regulation (M5) sustains engagement over time. Mastery requires simultaneous development across all dimensions.</p>
+                </div>
+            </section>
+
+</main>
+    </div>
+    <footer>
+        <p>Instructional System Design Syllabus | Interaction Dynamics Research Document | 2026 Edition</p>
+    </footer>
+
+    <script>
+    (function() {
+        'use strict';
+
+        // ========== THEME TOGGLE ==========
+        const themeToggle = document.getElementById('themeToggle');
+        const sunIcon = document.getElementById('sunIcon');
+        const moonIcon = document.getElementById('moonIcon');
+        const html = document.documentElement;
+
+        function setTheme(dark) {
+            if (dark) {
+                html.setAttribute('data-theme', 'dark');
+                sunIcon.style.display = 'none';
+                moonIcon.style.display = 'block';
+            } else {
+                html.removeAttribute('data-theme');
+                sunIcon.style.display = 'block';
+                moonIcon.style.display = 'none';
+            }
+            localStorage.setItem('theme', dark ? 'dark' : 'light');
+        }
+
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'dark') setTheme(true);
+
+        themeToggle.addEventListener('click', function() {
+            const isDark = html.getAttribute('data-theme') === 'dark';
+            setTheme(!isDark);
+        });
+
+        // ========== READING PROGRESS BAR ==========
+        const progressBar = document.getElementById('readingProgress');
+        window.addEventListener('scroll', function() {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+            progressBar.style.width = progress + '%';
+        });
+
+        // ========== SCROLL REVEAL ANIMATION ==========
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealObserver = new IntersectionObserver(function(entries) {
+            entries.forEach(function(entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+        revealElements.forEach(function(el) { revealObserver.observe(el); });
+
+        // ========== SKILL BAR ANIMATION ==========
+        const skillBars = document.querySelectorAll('.skill-bar-fill');
+        const barObserver = new IntersectionObserver(function(entries) {
+            entries.forEach(function(entry) {
+                if (entry.isIntersecting) {
+                    const width = entry.target.getAttribute('data-width');
+                    entry.target.style.width = width + '%';
+                    barObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.3 });
+
+        skillBars.forEach(function(bar) { barObserver.observe(bar); });
+
+        // ========== COUNT-UP ANIMATION ==========
+        const statNumbers = document.querySelectorAll('.stat-number[data-count]');
+        const countObserver = new IntersectionObserver(function(entries) {
+            entries.forEach(function(entry) {
+                if (entry.isIntersecting) {
+                    const el = entry.target;
+                    const target = parseInt(el.getAttribute('data-count'), 10);
+                    let current = 0;
+                    const increment = Math.max(1, Math.floor(target / 40));
+                    const timer = setInterval(function() {
+                        current += increment;
+                        if (current >= target) {
+                            current = target;
+                            clearInterval(timer);
+                        }
+                        el.textContent = current + (target > 10 ? '%' : '');
+                    }, 30);
+                    countObserver.unobserve(el);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        statNumbers.forEach(function(el) { countObserver.observe(el); });
+
+        // ========== ACCORDION ==========
+        document.querySelectorAll('.accordion-header').forEach(function(header) {
+            header.addEventListener('click', function() {
+                const item = this.parentElement;
+                const isOpen = item.classList.contains('open');
+                // Close all siblings
+                item.parentElement.querySelectorAll('.accordion-item').forEach(function(sibling) {
+                    sibling.classList.remove('open');
+                });
+                // Toggle clicked
+                if (!isOpen) item.classList.add('open');
+            });
+        });
+
+        // ========== ACTIVE NAV HIGHLIGHTING ==========
+        const navLinks = document.querySelectorAll('nav[role="navigation"] a');
+        const sections = document.querySelectorAll('section[id]');
+
+        window.addEventListener('scroll', function() {
+            let current = '';
+            sections.forEach(function(section) {
+                const sectionTop = section.offsetTop - 120;
+                if (window.scrollY >= sectionTop) {
+                    current = section.getAttribute('id');
+                }
+            });
+            navLinks.forEach(function(link) {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === '#' + current) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // ========== SMOOTH SCROLL FOR NAV LINKS ==========
+        navLinks.forEach(function(link) {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const targetId = this.getAttribute('href').substring(1);
+                const targetEl = document.getElementById(targetId);
+                if (targetEl) {
+                    targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+    })();
+    </script>
+</body>
+</html>
