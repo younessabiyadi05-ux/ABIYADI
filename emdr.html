@@ -1,0 +1,1232 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f1a" />
+  <title>EMDR Bilateral Stimulation — Prototype</title>
+  <meta name="description" content="An accessible, web-based EMDR bilateral alternating stimulation tool with adjustable speed, intensity, duration, and synchronized binaural audio." />
+
+  <!--
+    ============================================================
+      EMDR Bilateral Alternating Stimulation — Prototype
+    ============================================================
+      Author : ABIYADI / Kiro
+      Purpose: Provide therapists and clients with a configurable,
+               browser-based bilateral stimulation tool useful as
+               a supportive aid during EMDR practice.
+
+      DISCLAIMER
+      This tool is a *prototype*. It is not a medical device.
+      EMDR therapy must be conducted by a qualified, trained
+      professional. Use this app only as an adjunct under
+      appropriate clinical supervision.
+
+      Architecture (single-file SPA)
+      ------------------------------
+        - HTML  : semantic regions (header / main stage / aside settings / footer)
+        - CSS   : custom properties, responsive grid, prefers-reduced-motion
+        - JS    : single state object, requestAnimationFrame loop, Web Audio API
+                  for stereo-panned tones synchronized with the visual phase.
+
+      Key DOM ids you can reference if extending:
+        #stage       -> the visual stimulation area (canvas-free, transformed dot)
+        #stimulus    -> the moving element (dot / bar / image-shaped)
+        #playPause   -> start/pause toggle button
+        #stop        -> stop and reset
+        #settings    -> aside panel with sliders
+        #liveStatus  -> aria-live announcer for screen readers
+    ============================================================
+  -->
+
+  <style>
+    /* ---------- Design tokens ---------- */
+    :root {
+      --bg-0: #05070d;
+      --bg-1: #0b0f1a;
+      --bg-2: #121829;
+      --surface: #161d33;
+      --surface-2: #1d2645;
+      --line: rgba(255, 255, 255, 0.08);
+      --line-strong: rgba(255, 255, 255, 0.18);
+      --ink: #eef2ff;
+      --ink-dim: #b9c0e0;
+      --muted: #7d85ad;
+      --accent: #7cf0c6;            /* mint */
+      --accent-2: #8ab4ff;           /* periwinkle */
+      --warn: #ffd166;
+      --danger: #ff8e8e;
+      --focus: #ffe066;
+      --shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --duration: 0.25s;
+      /* Stimulus visual color (overridable by user) */
+      --stim-color: #7cf0c6;
+      --stim-glow: rgba(124, 240, 198, 0.55);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+    html, body { height: 100%; margin: 0; }
+
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(1200px 700px at 0% -10%, #1a2350 0%, transparent 60%),
+        radial-gradient(900px 600px at 110% 110%, #1f2a5a 0%, transparent 60%),
+        linear-gradient(180deg, var(--bg-0), var(--bg-1));
+      background-attachment: fixed;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden; /* the app itself owns scrolling within panels */
+    }
+
+    /* High-visibility focus ring for accessibility */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+      border-radius: 8px;
+    }
+
+    /* Skip link (jumps to the stimulation stage for screen readers / keyboard) */
+    .skip-link {
+      position: absolute;
+      left: 12px;
+      top: -40px;
+      background: var(--accent);
+      color: #0b1020;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      z-index: 100;
+      transition: top 0.2s ease;
+    }
+    .skip-link:focus {
+      top: 12px;
+    }
+
+    /* ---------- App shell ---------- */
+    .app {
+      height: 100dvh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      grid-template-columns: 1fr;
+    }
+
+    /* Header */
+    header.app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 18px;
+      gap: 12px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), transparent);
+      backdrop-filter: blur(6px);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .brand .logo {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, var(--accent) 0%, var(--accent-2) 70%);
+      box-shadow: 0 0 18px var(--stim-glow);
+      flex: none;
+    }
+    .brand small {
+      font-weight: 500;
+      color: var(--ink-dim);
+      margin-left: 4px;
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Main grid: stage + settings */
+    main.app-main {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      min-height: 0;
+    }
+    @media (max-width: 900px) {
+      main.app-main { grid-template-columns: 1fr; }
+      aside.settings {
+        position: absolute;
+        inset: 0;
+        z-index: 30;
+        transform: translateX(100%);
+        transition: transform 0.35s ease;
+      }
+      aside.settings.open { transform: translateX(0); }
+    }
+
+    /* ---------- Stage (visual stimulus area) ---------- */
+    .stage {
+      position: relative;
+      overflow: hidden;
+      min-height: 0;
+      background:
+        radial-gradient(60% 60% at 50% 50%, rgba(255, 255, 255, 0.02), transparent 60%),
+        #05070d;
+      contain: strict; /* perf hint */
+    }
+    /* Optional fixation cross at the center, shown only when stopped */
+    .fixation {
+      position: absolute;
+      left: 50%; top: 50%;
+      width: 18px; height: 18px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      opacity: 0.35;
+      transition: opacity 0.3s ease;
+    }
+    .fixation::before, .fixation::after {
+      content: "";
+      position: absolute;
+      background: rgba(255,255,255,0.5);
+    }
+    .fixation::before { left: 50%; top: 0; width: 2px; height: 100%; transform: translateX(-50%); }
+    .fixation::after  { top: 50%; left: 0; height: 2px; width: 100%; transform: translateY(-50%); }
+    .stage.running .fixation { opacity: 0; }
+
+    /* The moving stimulus.
+       We position it absolutely and drive its `left` percentage via JS.
+       Using transform: translate3d(-50%, -50%, 0) keeps it centered on its
+       anchor point and engages the GPU for smooth motion. */
+    .stimulus {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: var(--stim-size, 56px);
+      height: var(--stim-size, 56px);
+      border-radius: 50%;
+      background: var(--stim-color);
+      box-shadow: 0 0 24px var(--stim-glow), 0 0 70px var(--stim-glow);
+      transform: translate3d(-50%, -50%, 0);
+      transition: opacity 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+      will-change: left;
+    }
+    /* Bar shape variant: tall vertical bar */
+    .stimulus[data-shape="bar"] {
+      width: calc(var(--stim-size, 56px) * 0.5);
+      height: calc(var(--stim-size, 56px) * 3.2);
+      border-radius: 8px;
+    }
+    /* Square shape variant */
+    .stimulus[data-shape="square"] {
+      border-radius: 12px;
+    }
+
+    /* HUD overlay: time, pass count, hint banner */
+    .hud {
+      position: absolute;
+      top: 14px; left: 50%;
+      transform: translateX(-50%);
+      display: flex; gap: 14px;
+      padding: 8px 14px;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      color: var(--ink-dim);
+      backdrop-filter: blur(8px);
+      user-select: none;
+    }
+    .hud strong { color: var(--ink); }
+    .hud .sep { color: var(--muted); }
+
+    /* Photosensitivity / safety banner shown on first load */
+    .safety {
+      position: absolute;
+      inset: auto 18px 18px 18px;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      background: rgba(255, 209, 102, 0.08);
+      border: 1px solid rgba(255, 209, 102, 0.35);
+      color: var(--warn);
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      backdrop-filter: blur(6px);
+    }
+    .safety button {
+      margin-left: auto;
+      flex: none;
+    }
+    .safety.hidden { display: none; }
+
+    /* ---------- Settings panel ---------- */
+    aside.settings {
+      border-left: 1px solid var(--line);
+      background: linear-gradient(180deg, var(--surface), var(--surface-2));
+      overflow-y: auto;
+      padding: 18px 18px 28px;
+    }
+    aside.settings h2 {
+      margin: 4px 0 14px;
+      font-size: 14px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    fieldset {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin: 0 0 14px 0;
+      background: rgba(255,255,255,0.02);
+    }
+    legend {
+      padding: 0 6px;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .field:last-child { margin-bottom: 0; }
+    .field-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .field label {
+      font-size: 13px;
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .field .value {
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      font-size: 13px;
+      min-width: 64px;
+      text-align: right;
+    }
+    .field .hint {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Range inputs */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 26px;
+      background: transparent;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      border-radius: 999px;
+    }
+    input[type="range"]::-moz-range-track {
+      height: 6px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      border-radius: 999px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      margin-top: -6px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+      cursor: pointer;
+      border: 2px solid var(--bg-1);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+      cursor: pointer;
+      border: 2px solid var(--bg-1);
+    }
+
+    /* Selects, color, number inputs */
+    select, input[type="number"], input[type="color"] {
+      width: 100%;
+      background: var(--bg-2);
+      border: 1px solid var(--line);
+      color: var(--ink);
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font: inherit;
+    }
+    input[type="color"] { padding: 4px; height: 36px; }
+
+    /* Toggle switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 42px; height: 24px;
+      flex: none;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .switch .slider {
+      position: absolute; cursor: pointer; inset: 0;
+      background: rgba(255,255,255,0.12);
+      border-radius: 999px;
+      transition: 0.2s;
+    }
+    .switch .slider::before {
+      content: "";
+      position: absolute;
+      width: 18px; height: 18px;
+      left: 3px; top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+    .switch input:checked + .slider { background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+    .switch input:checked + .slider::before { transform: translateX(18px); }
+    .switch input:focus-visible + .slider {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Buttons */
+    .btn {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--line-strong);
+      color: var(--ink);
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn:hover { background: rgba(255,255,255,0.10); }
+    .btn:active { transform: translateY(1px); }
+    .btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+    .btn.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #0b1020;
+      border: none;
+    }
+    .btn.primary:hover { filter: brightness(1.07); }
+    .btn.danger {
+      background: rgba(255, 142, 142, 0.12);
+      border-color: rgba(255, 142, 142, 0.4);
+      color: var(--danger);
+    }
+    .btn.icon {
+      width: 38px; height: 38px;
+      padding: 0; justify-content: center;
+    }
+
+    /* ---------- Footer / transport bar ---------- */
+    footer.transport {
+      border-top: 1px solid var(--line);
+      padding: 10px 16px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 12px;
+      align-items: center;
+      background: linear-gradient(0deg, rgba(0,0,0,0.35), transparent);
+      backdrop-filter: blur(6px);
+    }
+    .transport .left { justify-self: start; display: flex; gap: 8px; align-items: center; }
+    .transport .center { display: flex; gap: 8px; }
+    .transport .right { justify-self: end; display: flex; gap: 8px; align-items: center; }
+    .progressbar {
+      width: 100%;
+      max-width: 320px;
+      height: 6px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progressbar > div {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.2s linear;
+    }
+    .pill {
+      color: var(--ink-dim);
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--line);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Visually hidden but available to assistive tech */
+    .sr-only {
+      position: absolute;
+      width: 1px; height: 1px;
+      padding: 0; margin: -1px; overflow: hidden;
+      clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+    }
+
+    /* Reduced motion: keep functionality but tone down decorative animations */
+    @media (prefers-reduced-motion: reduce) {
+      .stimulus { transition: none; }
+      .progressbar > div { transition: none; }
+      .skip-link { transition: none; }
+    }
+
+    /* Fullscreen tweaks */
+    :fullscreen .app { background: #000; }
+    :fullscreen aside.settings { display: none; }
+    :fullscreen footer.transport { background: rgba(0,0,0,0.6); }
+  </style>
+</head>
+<body>
+
+<a href="#stage" class="skip-link">Skip to stimulation area</a>
+
+<!-- Live region: brief, polite announcements for screen readers
+     (start, pause, stop, settings updates). -->
+<div id="liveStatus" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+<div class="app" role="application" aria-label="EMDR bilateral stimulation app">
+
+  <!-- ============================ HEADER ============================ -->
+  <header class="app-header" role="banner">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"></span>
+      <span>EMDR<small>Bilateral Stimulation</small></span>
+    </div>
+    <div class="header-actions">
+      <button class="btn icon" id="toggleSettings" aria-label="Toggle settings panel" aria-controls="settings" aria-expanded="true" title="Settings (S)">
+        <!-- gear icon -->
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1A2 2 0 1 1 4.3 17l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+      <button class="btn icon" id="fullscreenBtn" aria-label="Toggle fullscreen" title="Fullscreen (F)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ============================== MAIN ============================ -->
+  <main class="app-main">
+
+    <!-- The visual stimulation stage. role="region" + aria-label gives
+         it semantic identity. The moving element itself is decorative
+         (aria-hidden) because the textual HUD provides the same info
+         to assistive tech. -->
+    <section class="stage" id="stage" role="region" aria-label="Bilateral stimulation area" tabindex="0">
+      <div class="hud" id="hud" aria-hidden="false">
+        <span><strong id="hudTime">00:00</strong> elapsed</span>
+        <span class="sep">·</span>
+        <span><strong id="hudPasses">0</strong> passes</span>
+        <span class="sep">·</span>
+        <span><strong id="hudRemaining">00:00</strong> left</span>
+      </div>
+
+      <!-- Decorative central fixation marker shown when idle -->
+      <div class="fixation" aria-hidden="true"></div>
+
+      <!-- The moving stimulus. We update its `left` style and CSS vars
+           from JS. data-shape lets CSS swap shapes without re-creating it. -->
+      <div class="stimulus" id="stimulus" data-shape="dot" aria-hidden="true"></div>
+
+      <!-- Photosensitivity / safety acknowledgement -->
+      <div class="safety" id="safety" role="alert">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:2px"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+        <div>
+          <strong>Before you begin.</strong> This prototype is intended as a supportive aid only and is not a medical device.
+          EMDR therapy must be guided by a qualified professional. If you have a history of seizures, photosensitive
+          epilepsy, vertigo or migraines, consult a clinician before use. Stop the session if you feel unwell.
+        </div>
+        <button class="btn primary" id="ackSafety" type="button">I understand</button>
+      </div>
+    </section>
+
+    <!-- ============================ SETTINGS ========================= -->
+    <aside class="settings open" id="settings" aria-label="Session settings">
+      <h2>Session settings</h2>
+
+      <fieldset>
+        <legend>Visual</legend>
+
+        <div class="field">
+          <div class="field-row">
+            <label for="speed">Speed</label>
+            <span class="value"><span id="speedValue">60</span> bpm</span>
+          </div>
+          <input id="speed" type="range" min="20" max="180" step="2" value="60"
+                 aria-describedby="speedHint" />
+          <span id="speedHint" class="hint">Beats per minute. One full L↔R cycle = 2 beats. Typical EMDR: 50–80 bpm.</span>
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <label for="size">Stimulus size</label>
+            <span class="value"><span id="sizeValue">56</span> px</span>
+          </div>
+          <input id="size" type="range" min="16" max="160" step="2" value="56" />
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <label for="amplitude">Travel range</label>
+            <span class="value"><span id="amplitudeValue">90</span>%</span>
+          </div>
+          <input id="amplitude" type="range" min="40" max="100" step="2" value="90"
+                 aria-describedby="ampHint" />
+          <span id="ampHint" class="hint">How far the stimulus travels across the screen.</span>
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <label for="intensity">Glow intensity</label>
+            <span class="value"><span id="intensityValue">55</span>%</span>
+          </div>
+          <input id="intensity" type="range" min="0" max="100" step="5" value="55" />
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <label for="shape">Shape</label>
+          </div>
+          <select id="shape">
+            <option value="dot" selected>Dot (circle)</option>
+            <option value="bar">Bar (vertical)</option>
+            <option value="square">Square</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <label for="color">Color</label>
+          </div>
+          <input id="color" type="color" value="#7cf0c6" />
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <label for="motion">Motion style</label>
+          </div>
+          <select id="motion" aria-describedby="motionHint">
+            <option value="smooth" selected>Smooth (sine)</option>
+            <option value="linear">Linear (constant speed)</option>
+            <option value="discrete">Discrete (jump L↔R)</option>
+          </select>
+          <span id="motionHint" class="hint">Smooth motion feels more natural for tracking; discrete mimics tactile/auditory tap pacing.</span>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Audio</legend>
+
+        <div class="field">
+          <div class="field-row">
+            <label for="audioEnabled">Enable sound</label>
+            <span class="switch">
+              <input id="audioEnabled" type="checkbox" />
+              <span class="slider" aria-hidden="true"></span>
+            </span>
+          </div>
+          <span class="hint">Stereo-panned tones synchronized with the visual. Use headphones for best effect.</span>
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <label for="volume">Volume</label>
+            <span class="value"><span id="volumeValue">35</span>%</span>
+          </div>
+          <input id="volume" type="range" min="0" max="100" step="1" value="35" />
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <label for="frequency">Tone frequency</label>
+            <span class="value"><span id="frequencyValue">440</span> Hz</span>
+          </div>
+          <input id="frequency" type="range" min="200" max="1200" step="10" value="440" />
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <label for="waveform">Waveform</label>
+          </div>
+          <select id="waveform">
+            <option value="sine" selected>Sine (soft)</option>
+            <option value="triangle">Triangle</option>
+            <option value="square">Square (sharp)</option>
+            <option value="noise">Noise burst (tap)</option>
+          </select>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Session</legend>
+
+        <div class="field">
+          <div class="field-row">
+            <label for="duration">Duration</label>
+            <span class="value"><span id="durationValue">2</span> min</span>
+          </div>
+          <input id="duration" type="range" min="0" max="30" step="1" value="2"
+                 aria-describedby="durationHint" />
+          <span id="durationHint" class="hint">0 = open-ended (run until stopped).</span>
+        </div>
+      </fieldset>
+
+      <button class="btn" id="resetDefaults" type="button" style="width:100%">Reset to defaults</button>
+    </aside>
+  </main>
+
+  <!-- ============================ TRANSPORT ========================= -->
+  <footer class="transport" role="region" aria-label="Session controls">
+    <div class="left">
+      <span class="pill" id="stateLabel">Idle</span>
+    </div>
+    <div class="center" role="group" aria-label="Playback controls">
+      <button class="btn primary" id="playPause" type="button" aria-keyshortcuts="Space">
+        <svg id="playIcon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+        <svg id="pauseIcon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="display:none"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+        <span id="playLabel">Start</span>
+      </button>
+      <button class="btn danger" id="stop" type="button" aria-keyshortcuts="Escape" disabled>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>
+        Stop
+      </button>
+    </div>
+    <div class="right">
+      <div class="progressbar" aria-hidden="true"><div id="progressFill"></div></div>
+      <span class="pill" title="Keyboard shortcuts">Space ⏯ · Esc ■ · S ⚙ · F ⛶</span>
+    </div>
+  </footer>
+</div>
+
+<script>
+  /* ============================================================
+     EMDR App — Controller (single IIFE to keep globals out)
+     ============================================================
+     State machine:
+       'idle'    -> not running, no time accumulated
+       'running' -> animation loop active
+       'paused'  -> loop stopped but session timing preserved
+
+     Timing model:
+       - `bpm` is "beats per minute". One beat = one side touch (L or R).
+         A full cycle (L→R→L) is therefore 2 beats. Period in seconds = 60/bpm.
+       - We compute a continuous `phase` in [0,1) where 0 = far left, 0.5 = far right.
+       - With sine motion: position = sin(phase * 2π) (gives smooth oscillation).
+       - With linear motion: triangle wave between -1 and 1.
+       - With discrete motion: sign(sin(phase * 2π)) (snap to ends).
+
+     Time accounting:
+       - `sessionElapsed` accumulates total *active* time across pauses.
+       - On pause we freeze elapsed and remember the resume offset.
+     ============================================================ */
+  (function () {
+    'use strict';
+
+    // ---- Element refs ------------------------------------------------
+    const $ = (id) => document.getElementById(id);
+    const stage        = $('stage');
+    const stimulus     = $('stimulus');
+    const playPauseBtn = $('playPause');
+    const playIcon     = $('playIcon');
+    const pauseIcon    = $('pauseIcon');
+    const playLabel    = $('playLabel');
+    const stopBtn      = $('stop');
+    const stateLabel   = $('stateLabel');
+    const hudTime      = $('hudTime');
+    const hudPasses    = $('hudPasses');
+    const hudRemaining = $('hudRemaining');
+    const progressFill = $('progressFill');
+    const liveStatus   = $('liveStatus');
+    const settingsEl   = $('settings');
+    const toggleSettingsBtn = $('toggleSettings');
+    const fullscreenBtn = $('fullscreenBtn');
+    const safetyBanner = $('safety');
+    const ackSafety    = $('ackSafety');
+
+    // Setting inputs
+    const speedInput     = $('speed');
+    const sizeInput      = $('size');
+    const amplitudeInput = $('amplitude');
+    const intensityInput = $('intensity');
+    const shapeInput     = $('shape');
+    const colorInput     = $('color');
+    const motionInput    = $('motion');
+    const audioEnabledInput = $('audioEnabled');
+    const volumeInput    = $('volume');
+    const frequencyInput = $('frequency');
+    const waveformInput  = $('waveform');
+    const durationInput  = $('duration');
+    const resetBtn       = $('resetDefaults');
+
+    // ---- Defaults & persisted settings -------------------------------
+    const DEFAULTS = Object.freeze({
+      speed: 60, size: 56, amplitude: 90, intensity: 55,
+      shape: 'dot', color: '#7cf0c6', motion: 'smooth',
+      audioEnabled: false, volume: 35, frequency: 440, waveform: 'sine',
+      duration: 2, // minutes; 0 = open-ended
+    });
+
+    // Try to restore the last-used settings from localStorage
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem('emdr.settings');
+        if (!raw) return { ...DEFAULTS };
+        return { ...DEFAULTS, ...JSON.parse(raw) };
+      } catch (_) {
+        return { ...DEFAULTS };
+      }
+    }
+    function saveSettings() {
+      try { localStorage.setItem('emdr.settings', JSON.stringify(settings)); } catch (_) {}
+    }
+
+    let settings = loadSettings();
+
+    // ---- Session state -----------------------------------------------
+    const state = {
+      mode: 'idle',          // 'idle' | 'running' | 'paused'
+      rafId: 0,
+      startedAt: 0,          // performance.now() at last resume
+      elapsedBeforeResume: 0,// ms accumulated before current resume
+      passes: 0,             // number of L or R touches counted
+      lastSign: 0,           // tracks sign(position) to count zero crossings
+      phase: 0,              // current phase in [0,1)
+    };
+
+    // ---- Audio setup -------------------------------------------------
+    // We lazily create the AudioContext on first user gesture (browser policy).
+    let audioCtx = null;
+    let masterGain = null;
+    let pannerNode = null;
+    function ensureAudio() {
+      if (audioCtx) return;
+      try {
+        const Ctor = window.AudioContext || window.webkitAudioContext;
+        if (!Ctor) return;
+        audioCtx = new Ctor();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = settings.volume / 100;
+        // StereoPannerNode is widely supported; pan=-1 left, +1 right.
+        pannerNode = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : null;
+        if (pannerNode) {
+          pannerNode.connect(masterGain);
+        }
+        masterGain.connect(audioCtx.destination);
+      } catch (e) {
+        console.warn('Audio not available:', e);
+      }
+    }
+
+    /**
+     * Plays a short panned tone. side: -1 (left) or +1 (right).
+     * Duration ~80 ms with quick attack/decay to feel like a "tap".
+     */
+    function playTap(side) {
+      if (!settings.audioEnabled || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const dur = 0.08;
+      const gain = audioCtx.createGain();
+      gain.gain.value = 0;
+      // ASR envelope
+      gain.gain.linearRampToValueAtTime((settings.volume / 100), now + 0.005);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+      let source;
+      if (settings.waveform === 'noise') {
+        // Generate ~dur of white noise
+        const buf = audioCtx.createBuffer(1, Math.ceil(audioCtx.sampleRate * dur), audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * 0.6;
+        source = audioCtx.createBufferSource();
+        source.buffer = buf;
+      } else {
+        const osc = audioCtx.createOscillator();
+        osc.type = settings.waveform;
+        osc.frequency.value = settings.frequency;
+        source = osc;
+      }
+
+      // Per-tap panner (so overlapping taps don't fight a single panner value)
+      const localPan = audioCtx.createStereoPanner
+        ? audioCtx.createStereoPanner()
+        : null;
+      if (localPan) {
+        localPan.pan.value = side;
+        source.connect(gain).connect(localPan).connect(masterGain);
+      } else {
+        // Fallback: no panning support
+        source.connect(gain).connect(masterGain);
+      }
+
+      source.start(now);
+      source.stop(now + dur + 0.02);
+    }
+
+    // ---- Rendering helpers -------------------------------------------
+    function applyVisualSettings() {
+      // Stimulus appearance
+      stimulus.style.setProperty('--stim-size', settings.size + 'px');
+      stimulus.style.setProperty('--stim-color', settings.color);
+      // Glow intensity scales the box-shadow alpha
+      const a = (settings.intensity / 100).toFixed(2);
+      const rgba = hexToRgba(settings.color, a);
+      stimulus.style.setProperty('--stim-glow', rgba);
+      stimulus.dataset.shape = settings.shape;
+
+      // Update logo glow to current accent for a subtle theme
+      document.documentElement.style.setProperty('--stim-glow', rgba);
+    }
+
+    function hexToRgba(hex, alpha) {
+      const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+      if (!m) return `rgba(124,240,198,${alpha})`;
+      return `rgba(${parseInt(m[1],16)},${parseInt(m[2],16)},${parseInt(m[3],16)},${alpha})`;
+    }
+
+    /**
+     * Compute the horizontal position [-1, 1] from current phase + motion style.
+     * phase = 0 => far left, phase = 0.5 => far right.
+     */
+    function positionFromPhase(phase, motion) {
+      // map phase (0..1) to angle (0..2π)
+      const angle = phase * Math.PI * 2;
+      switch (motion) {
+        case 'linear': {
+          // Triangle wave: -1 → +1 → -1 over a full cycle
+          // p in 0..1; transform so 0 = -1, 0.5 = +1
+          const p = phase;
+          return p < 0.5 ? (p * 4 - 1) : (3 - p * 4);
+        }
+        case 'discrete': {
+          // Snap to ends; sine sign gives clean L/R alternation
+          return Math.sin(angle) >= 0 ? 1 : -1;
+        }
+        case 'smooth':
+        default:
+          return Math.sin(angle);
+      }
+    }
+
+    // ---- Animation loop ----------------------------------------------
+    function tick(now) {
+      if (state.mode !== 'running') return;
+
+      const elapsedMs = state.elapsedBeforeResume + (now - state.startedAt);
+      const periodMs = (60 / settings.speed) * 1000 * 2; // full L→R→L cycle
+      // phase wraps every full cycle
+      state.phase = ((elapsedMs % periodMs) / periodMs);
+      const pos = positionFromPhase(state.phase, settings.motion);
+
+      // Map [-1, 1] to a percentage across the stage, scaled by amplitude.
+      const amp = settings.amplitude / 100;       // 0..1
+      const leftPct = 50 + pos * 50 * amp;
+      stimulus.style.left = leftPct + '%';
+
+      // Count "passes" (each time we hit an extreme). Detect via sign change.
+      const sign = Math.sign(pos);
+      if (sign !== 0 && sign !== state.lastSign) {
+        if (state.lastSign !== 0) {
+          // We just changed direction. Trigger a tap on the side we just left.
+          state.passes += 1;
+          // The "side" we just hit is sign of previous position; play on that ear.
+          playTap(state.lastSign);
+        }
+        state.lastSign = sign;
+      }
+
+      // Update HUD
+      const totalSec = Math.floor(elapsedMs / 1000);
+      hudTime.textContent = formatTime(totalSec);
+      hudPasses.textContent = String(state.passes);
+
+      // Duration handling
+      if (settings.duration > 0) {
+        const totalMs = settings.duration * 60 * 1000;
+        const remaining = Math.max(0, totalMs - elapsedMs);
+        hudRemaining.textContent = formatTime(Math.ceil(remaining / 1000));
+        progressFill.style.width = ((1 - remaining / totalMs) * 100).toFixed(2) + '%';
+        if (remaining <= 0) {
+          // Auto-stop on duration end
+          stopSession({ completed: true });
+          return;
+        }
+      } else {
+        hudRemaining.textContent = '∞';
+        progressFill.style.width = '0%';
+      }
+
+      state.rafId = requestAnimationFrame(tick);
+    }
+
+    function formatTime(totalSec) {
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      return String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
+    }
+
+    // ---- Transport controls ------------------------------------------
+    function startSession() {
+      ensureAudio();
+      // Resume audio context if suspended (browsers require user gesture).
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+
+      if (state.mode === 'running') return;
+      if (state.mode === 'idle') {
+        state.elapsedBeforeResume = 0;
+        state.passes = 0;
+        state.lastSign = 0;
+      }
+      state.mode = 'running';
+      state.startedAt = performance.now();
+      stage.classList.add('running');
+      updateTransportUI();
+      announce('Session started');
+      state.rafId = requestAnimationFrame(tick);
+    }
+
+    function pauseSession() {
+      if (state.mode !== 'running') return;
+      cancelAnimationFrame(state.rafId);
+      state.elapsedBeforeResume += performance.now() - state.startedAt;
+      state.mode = 'paused';
+      stage.classList.remove('running');
+      updateTransportUI();
+      announce('Paused');
+    }
+
+    function stopSession(opts = {}) {
+      cancelAnimationFrame(state.rafId);
+      state.mode = 'idle';
+      state.elapsedBeforeResume = 0;
+      state.passes = 0;
+      state.lastSign = 0;
+      state.phase = 0;
+      stimulus.style.left = '50%';
+      hudTime.textContent = '00:00';
+      hudPasses.textContent = '0';
+      hudRemaining.textContent = settings.duration > 0 ? formatTime(settings.duration * 60) : '∞';
+      progressFill.style.width = '0%';
+      stage.classList.remove('running');
+      updateTransportUI();
+      announce(opts.completed ? 'Session complete' : 'Stopped');
+    }
+
+    function togglePlayPause() {
+      if (state.mode === 'running') pauseSession();
+      else startSession();
+    }
+
+    function updateTransportUI() {
+      const running = state.mode === 'running';
+      const paused  = state.mode === 'paused';
+      playIcon.style.display  = running ? 'none'  : 'inline-block';
+      pauseIcon.style.display = running ? 'inline-block' : 'none';
+      playLabel.textContent   = running ? 'Pause' : (paused ? 'Resume' : 'Start');
+      stopBtn.disabled        = state.mode === 'idle';
+      stateLabel.textContent  = running ? 'Running' : (paused ? 'Paused' : 'Idle');
+      playPauseBtn.setAttribute('aria-label', running ? 'Pause session' : 'Start session');
+    }
+
+    // ---- Settings binding --------------------------------------------
+    function bindRange(input, valueEl, key, fmt) {
+      // Initialize from settings
+      input.value = settings[key];
+      if (valueEl) valueEl.textContent = fmt ? fmt(settings[key]) : settings[key];
+      input.addEventListener('input', () => {
+        const v = Number(input.value);
+        settings[key] = v;
+        if (valueEl) valueEl.textContent = fmt ? fmt(v) : v;
+        applyVisualSettings();
+        // Live audio updates
+        if (masterGain && key === 'volume') masterGain.gain.value = v / 100;
+        // Recompute remaining if duration changed mid-idle
+        if (key === 'duration' && state.mode === 'idle') {
+          hudRemaining.textContent = v > 0 ? formatTime(v * 60) : '∞';
+        }
+        saveSettings();
+      });
+    }
+
+    function bindValue(input, key) {
+      input.value = settings[key];
+      input.addEventListener('input', () => {
+        settings[key] = input.value;
+        applyVisualSettings();
+        saveSettings();
+      });
+    }
+
+    function bindCheckbox(input, key) {
+      input.checked = !!settings[key];
+      input.addEventListener('change', () => {
+        settings[key] = input.checked;
+        if (settings[key]) ensureAudio();
+        announce('Audio ' + (settings[key] ? 'enabled' : 'disabled'));
+        saveSettings();
+      });
+    }
+
+    function announce(msg) {
+      // Re-set to force SR re-read identical messages
+      liveStatus.textContent = '';
+      requestAnimationFrame(() => { liveStatus.textContent = msg; });
+    }
+
+    // ---- Wire everything up ------------------------------------------
+    bindRange(speedInput,     $('speedValue'),     'speed');
+    bindRange(sizeInput,      $('sizeValue'),      'size');
+    bindRange(amplitudeInput, $('amplitudeValue'), 'amplitude');
+    bindRange(intensityInput, $('intensityValue'), 'intensity');
+    bindRange(volumeInput,    $('volumeValue'),    'volume');
+    bindRange(frequencyInput, $('frequencyValue'), 'frequency');
+    bindRange(durationInput,  $('durationValue'),  'duration');
+    bindValue(shapeInput,    'shape');
+    bindValue(colorInput,    'color');
+    bindValue(motionInput,   'motion');
+    bindValue(waveformInput, 'waveform');
+    bindCheckbox(audioEnabledInput, 'audioEnabled');
+
+    // Initial visual setup
+    applyVisualSettings();
+    hudRemaining.textContent = settings.duration > 0 ? formatTime(settings.duration * 60) : '∞';
+    updateTransportUI();
+
+    // Transport buttons
+    playPauseBtn.addEventListener('click', togglePlayPause);
+    stopBtn.addEventListener('click', () => stopSession());
+
+    // Reset to defaults
+    resetBtn.addEventListener('click', () => {
+      stopSession();
+      settings = { ...DEFAULTS };
+      // Re-bind visible values
+      [
+        ['speed','speedValue'], ['size','sizeValue'], ['amplitude','amplitudeValue'],
+        ['intensity','intensityValue'], ['volume','volumeValue'],
+        ['frequency','frequencyValue'], ['duration','durationValue']
+      ].forEach(([key, valId]) => {
+        const inp = document.getElementById(key);
+        const lbl = document.getElementById(valId);
+        if (inp) inp.value = settings[key];
+        if (lbl) lbl.textContent = settings[key];
+      });
+      shapeInput.value = settings.shape;
+      colorInput.value = settings.color;
+      motionInput.value = settings.motion;
+      waveformInput.value = settings.waveform;
+      audioEnabledInput.checked = settings.audioEnabled;
+      applyVisualSettings();
+      saveSettings();
+      announce('Settings reset to defaults');
+    });
+
+    // Settings panel toggle (mobile)
+    toggleSettingsBtn.addEventListener('click', () => {
+      const isOpen = settingsEl.classList.toggle('open');
+      toggleSettingsBtn.setAttribute('aria-expanded', String(isOpen));
+      announce('Settings ' + (isOpen ? 'opened' : 'closed'));
+    });
+
+    // Fullscreen
+    fullscreenBtn.addEventListener('click', async () => {
+      try {
+        if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+        else await document.exitFullscreen();
+      } catch (e) { /* ignore */ }
+    });
+
+    // Safety acknowledgement (persisted)
+    if (localStorage.getItem('emdr.safetyAck') === '1') {
+      safetyBanner.classList.add('hidden');
+    }
+    ackSafety.addEventListener('click', () => {
+      safetyBanner.classList.add('hidden');
+      try { localStorage.setItem('emdr.safetyAck', '1'); } catch (_) {}
+    });
+
+    // ---- Keyboard shortcuts ------------------------------------------
+    document.addEventListener('keydown', (e) => {
+      // Don't intercept while typing in form fields
+      const tag = (e.target && e.target.tagName) || '';
+      const isField = /^(INPUT|SELECT|TEXTAREA)$/.test(tag);
+      if (isField && e.key !== 'Escape') return;
+
+      switch (e.key) {
+        case ' ':
+        case 'Spacebar':
+          e.preventDefault();
+          togglePlayPause();
+          break;
+        case 'Escape':
+          if (state.mode !== 'idle') {
+            e.preventDefault();
+            stopSession();
+          }
+          break;
+        case 's':
+        case 'S':
+          toggleSettingsBtn.click();
+          break;
+        case 'f':
+        case 'F':
+          fullscreenBtn.click();
+          break;
+        case 'ArrowUp':
+          settings.speed = Math.min(180, settings.speed + 2);
+          speedInput.value = settings.speed;
+          $('speedValue').textContent = settings.speed;
+          saveSettings();
+          break;
+        case 'ArrowDown':
+          settings.speed = Math.max(20, settings.speed - 2);
+          speedInput.value = settings.speed;
+          $('speedValue').textContent = settings.speed;
+          saveSettings();
+          break;
+      }
+    });
+
+    // Pause if the user switches tab — avoids "background" sessions running silently
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && state.mode === 'running') pauseSession();
+    });
+
+    // Expose a tiny API for debugging / future extensions
+    window.EMDR = Object.freeze({
+      start: startSession,
+      pause: pauseSession,
+      stop: stopSession,
+      get state() { return { ...state, mode: state.mode }; },
+      get settings() { return { ...settings }; },
+    });
+  })();
+</script>
+</body>
+</html>
