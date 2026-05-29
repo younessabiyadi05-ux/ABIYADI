@@ -3,579 +3,910 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#0f766e" />
-<title>مقياس هاميلتون لتقييم الاكتئاب — HAM-D 17</title>
-<meta name="description" content="تطبيق سريري لتطبيق مقياس هاميلتون لتقييم شدة الاكتئاب (HAM-D 17) مع حساب تلقائي للدرجة، تفسير سريري، وتوليد تقرير قابل للطباعة." />
+<meta name="theme-color" content="#5fa896" />
+<title>مقاييس هاميلتون — تقييم القلق والاكتئاب</title>
+<meta name="description" content="تطبيق تفاعلي ودود لتقييم القلق والاكتئاب وفق مقاييس هاميلتون (HAM-A و HAM-D)، بصياغة ودودة بضمير المتكلم، مع تقرير قابل للتحميل والطباعة." />
 
-<!-- Google Fonts: Tajawal — clean Arabic typography -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 
-<!-- html2canvas for high-quality report image generation -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
 <style>
   :root{
-    --bg: #f4f7f9;
-    --bg-2: #eaf1f4;
-    --surface: #ffffff;
-    --ink: #0f1d2a;
-    --ink-2: #38516b;
-    --muted: #7a8a9a;
-    --line: #e1e8ee;
-    --primary: #0f766e;     /* teal — clinical, calm */
-    --primary-2: #115e59;
-    --primary-soft: #d8efec;
-    --accent: #1e6fb8;
-    --warn: #b45309;
-    --danger: #b91c1c;
-    --ok: #15803d;
-    --shadow: 0 6px 24px rgba(15, 29, 42, .08);
-    --shadow-lg: 0 18px 50px rgba(15, 29, 42, .12);
-    --radius: 14px;
-    --radius-sm: 10px;
-    --maxw: 980px;
+    --bg-1:#fdf6ee;
+    --bg-2:#e8f1ed;
+    --bg-3:#f0e6f5;
+    --surface:#ffffff;
+    --surface-tint:#fafcfb;
+    --ink:#2d3e50;
+    --ink-2:#5a6b7d;
+    --muted:#8a99a8;
+    --line:#e8eef2;
+
+    --primary:#5fa896;
+    --primary-deep:#3d8775;
+    --primary-soft:#dcebe5;
+    --primary-glow:rgba(95,168,150,.25);
+
+    --depression:#e89687;
+    --depression-deep:#c87263;
+    --depression-soft:#fce5e0;
+
+    --anxiety:#9d85c4;
+    --anxiety-deep:#7b62a8;
+    --anxiety-soft:#ebe2f5;
+
+    --warm:#f4c19a;
+    --ok:#4a9d6f;
+    --warn:#d4a755;
+    --danger:#c4756d;
+
+    --shadow-sm:0 2px 8px rgba(45,62,80,.06);
+    --shadow:0 8px 28px rgba(45,62,80,.10);
+    --shadow-lg:0 22px 60px rgba(45,62,80,.16);
+    --radius:18px;
+    --radius-sm:12px;
+    --maxw:1000px;
   }
+
 
   *{box-sizing:border-box}
-  html, body{margin:0; padding:0;}
+  html,body{margin:0;padding:0;}
   body{
-    font-family: "Tajawal", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-family:"Tajawal", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color:var(--ink);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
     background:
-      radial-gradient(1100px 600px at 100% -10%, #d8efec 0%, transparent 60%),
-      radial-gradient(900px 600px at -10% 110%, #e3eef9 0%, transparent 55%),
-      linear-gradient(180deg, var(--bg), var(--bg-2));
-    background-attachment: fixed;
-    color: var(--ink);
-    min-height: 100vh;
-    -webkit-font-smoothing: antialiased;
+      radial-gradient(900px 600px at 90% -10%, rgba(157,133,196,.18) 0%, transparent 55%),
+      radial-gradient(900px 700px at -10% 110%, rgba(95,168,150,.18) 0%, transparent 55%),
+      radial-gradient(700px 500px at 50% 50%, rgba(244,193,154,.10) 0%, transparent 60%),
+      linear-gradient(160deg, #fdf8f1 0%, #ecf3ef 50%, #f1eaf5 100%);
+    background-attachment:fixed;
+    overflow-x:hidden;
   }
 
-  /* ---------- Header ---------- */
+  /* ====== Floating background blobs ====== */
+  .blob{
+    position:fixed; pointer-events:none; z-index:0;
+    border-radius:50%; filter:blur(60px);
+    opacity:.35;
+    animation: float 18s ease-in-out infinite;
+  }
+  .blob.b1{ width:340px; height:340px; background:#9bd4c5; top:-80px; right:-60px;}
+  .blob.b2{ width:280px; height:280px; background:#d8b8e8; bottom:-60px; left:-40px; animation-duration:22s; animation-delay:-3s;}
+  .blob.b3{ width:220px; height:220px; background:#fbd4b4; top:40%; left:60%; animation-duration:26s; animation-delay:-7s;}
+  @keyframes float{
+    0%,100%{ transform:translate(0,0) scale(1); }
+    50%{ transform:translate(20px,-30px) scale(1.08); }
+  }
+
+  /* ====== App shell ====== */
+  .app{ position:relative; z-index:1; min-height:100vh; }
   .topbar{
-    position: sticky; top: 0; z-index: 20;
-    background: rgba(255,255,255,.85);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid var(--line);
+    position:sticky; top:0; z-index:20;
+    background:rgba(253,248,241,.78);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid rgba(255,255,255,.6);
   }
   .topbar-inner{
-    max-width: var(--maxw);
-    margin: 0 auto;
-    padding: 14px 18px;
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    max-width:var(--maxw); margin:0 auto; padding:14px 18px;
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
   }
-  .brand{ display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .brand{ display:flex; align-items:center; gap:12px; min-width:0; cursor:pointer;}
   .logo{
-    width: 42px; height: 42px; flex: 0 0 auto;
-    background: linear-gradient(135deg, var(--primary), var(--accent));
-    color: #fff; border-radius: 12px;
-    display: grid; place-items: center;
-    font-weight: 800; font-size: 20px;
-    box-shadow: 0 6px 18px rgba(15,118,110,.35);
+    width:46px; height:46px; flex:0 0 auto;
+    background: conic-gradient(from 220deg, var(--primary), var(--anxiety) 50%, var(--depression) 100%);
+    color:#fff; border-radius:14px;
+    display:grid; place-items:center;
+    font-weight:900; font-size:22px;
+    box-shadow:0 8px 20px rgba(95,168,150,.30);
+    transition:transform .3s ease;
   }
-  .brand-text{ min-width: 0; }
-  .brand-title{ font-weight: 800; font-size: 16px; line-height: 1.2; color: var(--ink); }
-  .brand-sub{ font-size: 12px; color: var(--muted); margin-top: 2px; }
-
-  .top-actions{ display: flex; gap: 8px; }
+  .brand:hover .logo{ transform:rotate(-8deg) scale(1.05); }
+  .brand-text{min-width:0;}
+  .brand-title{ font-weight:800; font-size:16px; color:var(--ink); line-height:1.2;}
+  .brand-sub{ font-size:12px; color:var(--ink-2); margin-top:2px;}
+  .top-actions{ display:flex; gap:8px; }
   .icon-btn{
-    width: 40px; height: 40px; border-radius: 10px;
-    border: 1px solid var(--line); background: #fff;
-    color: var(--ink-2); cursor: pointer;
-    display: grid; place-items: center;
-    transition: all .15s ease;
+    width:42px; height:42px; border-radius:12px;
+    border:1px solid var(--line); background:rgba(255,255,255,.7);
+    color:var(--ink-2); cursor:pointer;
+    display:grid; place-items:center;
+    transition:all .2s ease;
   }
-  .icon-btn:hover{ border-color: var(--primary); color: var(--primary); }
-  .icon-btn svg{ width: 18px; height: 18px; }
+  .icon-btn:hover{ border-color:var(--primary); color:var(--primary); transform:translateY(-1px); }
+  .icon-btn svg{ width:18px; height:18px;}
 
-  /* ---------- Layout ---------- */
-  .page{ max-width: var(--maxw); margin: 0 auto; padding: 18px; }
 
-  .progress-wrap{
-    background: #fff; border: 1px solid var(--line);
-    border-radius: var(--radius); padding: 14px 16px;
-    box-shadow: var(--shadow);
-    margin-bottom: 16px;
-    display: flex; align-items: center; gap: 14px;
+  /* ====== Layout ====== */
+  .page{ max-width:var(--maxw); margin:0 auto; padding:18px; }
+
+  /* ====== Welcome screen ====== */
+  .welcome{ animation:fadeUp .55s ease both; }
+  @keyframes fadeUp{
+    from{opacity:0; transform:translateY(14px);}
+    to{opacity:1; transform:none;}
+  }
+  .hero{
+    text-align:center;
+    padding:32px 18px 20px;
+  }
+  .hero .greet{
+    display:inline-flex; align-items:center; gap:8px;
+    background:rgba(255,255,255,.7); border:1px solid var(--line);
+    color:var(--ink-2); padding:8px 16px; border-radius:999px;
+    font-size:13px; font-weight:600;
+    box-shadow:var(--shadow-sm);
+  }
+  .hero .greet .dot{
+    width:8px; height:8px; border-radius:50%; background:var(--primary);
+    box-shadow:0 0 0 4px var(--primary-glow);
+    animation:pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{ box-shadow:0 0 0 4px var(--primary-glow); }
+    50%{ box-shadow:0 0 0 8px rgba(95,168,150,.10); }
+  }
+  .hero h1{
+    font-size:clamp(28px, 4.4vw, 44px);
+    font-weight:800;
+    margin:18px 0 10px;
+    line-height:1.2;
+    background:linear-gradient(120deg, var(--ink) 0%, var(--primary-deep) 100%);
+    -webkit-background-clip:text; background-clip:text;
+    color:transparent;
+  }
+  .hero p{
+    color:var(--ink-2); font-size:clamp(15px, 1.4vw, 17px);
+    line-height:1.8; max-width:620px; margin:0 auto;
+  }
+
+  /* ====== Scale cards ====== */
+  .scales{
+    display:grid; grid-template-columns:1fr 1fr; gap:18px;
+    margin-top:28px;
+  }
+  @media (max-width:720px){ .scales{ grid-template-columns:1fr; } }
+  .scale-card{
+    position:relative;
+    background:var(--surface);
+    border:1px solid rgba(255,255,255,.8);
+    border-radius:24px;
+    padding:28px 26px;
+    cursor:pointer;
+    overflow:hidden;
+    box-shadow:var(--shadow);
+    transition:all .35s cubic-bezier(.2,.8,.2,1);
+    text-align:right;
+  }
+  .scale-card::before{
+    content:""; position:absolute; inset:0;
+    background:var(--card-grad);
+    opacity:.55; z-index:0;
+    transition:opacity .3s;
+  }
+  .scale-card > *{ position:relative; z-index:1;}
+  .scale-card.depression{ --card-grad: linear-gradient(135deg, #fce5e0 0%, #fdf6ee 60%, #ffffff 100%);}
+  .scale-card.anxiety{ --card-grad: linear-gradient(135deg, #ebe2f5 0%, #f0f5f1 60%, #ffffff 100%);}
+  .scale-card:hover{
+    transform:translateY(-6px) scale(1.01);
+    box-shadow:var(--shadow-lg);
+  }
+  .scale-card:hover::before{ opacity:.85; }
+  .scale-icon{
+    width:64px; height:64px; border-radius:18px;
+    display:grid; place-items:center;
+    color:#fff; margin-bottom:18px;
+    box-shadow:0 10px 24px rgba(0,0,0,.12);
+    transition:transform .35s;
+  }
+  .scale-card:hover .scale-icon{ transform:rotate(-6deg) scale(1.06); }
+  .depression .scale-icon{ background:linear-gradient(135deg, var(--depression), var(--depression-deep)); }
+  .anxiety .scale-icon{ background:linear-gradient(135deg, var(--anxiety), var(--anxiety-deep)); }
+  .scale-icon svg{ width:30px; height:30px;}
+  .scale-card h2{
+    font-size:22px; font-weight:800; margin:0 0 6px; color:var(--ink);
+  }
+  .scale-card .sub{ font-size:13px; color:var(--ink-2); font-weight:500; margin-bottom:14px;}
+  .scale-card p{ font-size:14.5px; color:var(--ink-2); line-height:1.75; margin:0;}
+  .scale-card .meta{
+    display:flex; gap:10px; flex-wrap:wrap; margin-top:18px;
+  }
+  .chip{
+    display:inline-flex; align-items:center; gap:6px;
+    padding:6px 12px; border-radius:999px;
+    font-size:12.5px; font-weight:600;
+    background:rgba(255,255,255,.7); color:var(--ink-2);
+    border:1px solid rgba(255,255,255,.9);
+  }
+  .chip svg{ width:13px; height:13px;}
+  .scale-card .cta{
+    display:inline-flex; align-items:center; gap:8px;
+    margin-top:20px;
+    color:var(--primary-deep); font-weight:700; font-size:14.5px;
+    transition:gap .25s;
+  }
+  .depression .cta{ color:var(--depression-deep);}
+  .anxiety .cta{ color:var(--anxiety-deep);}
+  .scale-card:hover .cta{ gap:14px; }
+  .cta svg{ width:16px; height:16px;}
+  .resume-badge{
+    position:absolute; top:14px; left:14px;
+    background:var(--primary); color:#fff;
+    font-size:11px; font-weight:700;
+    padding:4px 10px; border-radius:999px;
+    box-shadow:0 4px 12px var(--primary-glow);
+  }
+
+
+  /* ====== Reassurance card ====== */
+  .reassure{
+    margin-top:22px;
+    background:rgba(255,255,255,.7);
+    border:1px solid rgba(255,255,255,.9);
+    border-radius:18px;
+    padding:18px 22px;
+    display:flex; gap:14px; align-items:flex-start;
+    box-shadow:var(--shadow-sm);
+  }
+  .reassure .ic{
+    width:42px; height:42px; flex:0 0 auto;
+    background:var(--primary-soft); color:var(--primary-deep);
+    border-radius:12px; display:grid; place-items:center;
+  }
+  .reassure h4{ margin:0 0 4px; font-size:15px; color:var(--ink); }
+  .reassure p{ margin:0; font-size:13.5px; color:var(--ink-2); line-height:1.7;}
+
+  /* ====== Assessment screen ====== */
+  .assessment{ animation:fadeUp .45s ease both; }
+  .assess-head{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:18px 20px;
+    box-shadow:var(--shadow-sm);
+    margin-bottom:14px;
+  }
+  .assess-head .row1{
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+  }
+  .back-btn{
+    border:1px solid var(--line); background:#fff;
+    color:var(--ink-2); padding:8px 14px;
+    border-radius:10px; cursor:pointer; font:inherit;
+    font-size:13.5px; font-weight:600;
+    display:inline-flex; align-items:center; gap:6px;
+    transition:all .2s;
+  }
+  .back-btn:hover{ border-color:var(--primary); color:var(--primary);}
+  .back-btn svg{ width:14px; height:14px;}
+  .scale-tag{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:6px 14px; border-radius:999px;
+    font-size:13px; font-weight:700;
+  }
+  .scale-tag.depression{ background:var(--depression-soft); color:var(--depression-deep);}
+  .scale-tag.anxiety{ background:var(--anxiety-soft); color:var(--anxiety-deep);}
+  .scale-tag .dot{
+    width:8px; height:8px; border-radius:50%;
+  }
+  .scale-tag.depression .dot{ background:var(--depression);}
+  .scale-tag.anxiety .dot{ background:var(--anxiety);}
+
+  .assess-title{ margin:14px 0 0; font-size:18px; font-weight:800; color:var(--ink);}
+  .assess-sub{ font-size:13.5px; color:var(--ink-2); margin-top:4px; line-height:1.6;}
+
+  .progress-row{
+    display:flex; align-items:center; gap:12px; margin-top:14px;
   }
   .progress-bar{
-    flex: 1; height: 10px; background: var(--bg-2);
-    border-radius: 999px; overflow: hidden;
+    flex:1; height:10px; background:#eef3f1;
+    border-radius:999px; overflow:hidden;
+    position:relative;
   }
   .progress-fill{
-    height: 100%; width: 0%;
-    background: linear-gradient(90deg, var(--primary), var(--accent));
-    transition: width .35s ease;
+    height:100%; width:0%;
+    background:linear-gradient(90deg, var(--primary), var(--anxiety));
+    border-radius:999px;
+    transition:width .45s cubic-bezier(.2,.8,.2,1);
+    box-shadow:0 0 12px var(--primary-glow);
   }
-  .progress-text{
-    font-size: 13px; font-weight: 700; color: var(--ink-2);
-    white-space: nowrap;
+  .progress-text{ font-size:13px; color:var(--ink-2); font-weight:700; white-space:nowrap;}
+  .encourage{
+    margin-top:10px; font-size:13px; color:var(--primary-deep);
+    font-weight:600;
+    opacity:0; transform:translateY(-4px);
+    transition:opacity .3s, transform .3s;
+  }
+  .encourage.show{ opacity:1; transform:none;}
+
+  /* ====== Patient info ====== */
+  .info-card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow-sm);
+    margin-bottom:14px;
+    overflow:hidden;
+  }
+  .info-head{
+    padding:14px 20px;
+    display:flex; align-items:center; justify-content:space-between;
+    cursor:pointer;
+    transition:background .15s;
+  }
+  .info-head:hover{ background:#fafbfc; }
+  .info-head h3{ margin:0; font-size:14.5px; font-weight:700; color:var(--ink); display:flex; gap:10px; align-items:center;}
+  .info-head h3 svg{ width:16px; height:16px; color:var(--primary);}
+  .info-head .toggle{
+    color:var(--ink-2); transition:transform .25s;
+  }
+  .info-card.open .info-head .toggle{ transform:rotate(180deg);}
+  .info-body{
+    max-height:0; overflow:hidden;
+    transition:max-height .35s ease;
+  }
+  .info-card.open .info-body{ max-height:500px;}
+  .info-grid{
+    padding:0 20px 18px;
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(180px,1fr));
+    gap:12px;
+  }
+  .field label{
+    display:block; font-size:12.5px; color:var(--muted);
+    margin-bottom:6px; font-weight:600;
+  }
+  .field input, .field select{
+    width:100%; padding:10px 12px;
+    border:1px solid var(--line); border-radius:var(--radius-sm);
+    font:inherit; color:var(--ink); background:#fff;
+    transition:all .2s;
+  }
+  .field input:focus, .field select:focus{
+    outline:none; border-color:var(--primary);
+    box-shadow:0 0 0 4px var(--primary-glow);
   }
 
-  .card{
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    margin-bottom: 14px;
-    overflow: hidden;
-  }
-  .card-pad{ padding: 18px 20px; }
 
-  .intro h1{
-    margin: 0 0 6px; font-size: 22px; font-weight: 800; color: var(--ink);
-  }
-  .intro p{
-    margin: 0; color: var(--ink-2); font-size: 14.5px; line-height: 1.7;
-  }
-  .intro .meta{
-    margin-top: 12px; display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 10px;
-  }
-  .meta-field label{
-    display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 500;
-  }
-  .meta-field input, .meta-field select{
-    width: 100%; padding: 10px 12px;
-    border: 1px solid var(--line); border-radius: var(--radius-sm);
-    font: inherit; color: var(--ink); background: #fff;
-    transition: border-color .15s;
-  }
-  .meta-field input:focus, .meta-field select:focus{
-    outline: none; border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(15,118,110,.12);
-  }
-
-  /* ---------- Question ---------- */
+  /* ====== Question card ====== */
+  .q-list{ display:flex; flex-direction:column; gap:12px; }
   .q{
-    border-bottom: 1px solid var(--line);
-    padding: 18px 20px;
-    transition: background .15s;
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:18px 20px;
+    box-shadow:var(--shadow-sm);
+    transition:all .35s cubic-bezier(.2,.8,.2,1);
+    animation:slideIn .4s ease both;
   }
-  .q:last-child{ border-bottom: none; }
-  .q.answered{ background: #fbfdfd; }
-
+  @keyframes slideIn{
+    from{opacity:0; transform:translateY(8px);}
+    to{opacity:1; transform:none;}
+  }
+  .q.answered{
+    border-color:var(--primary-soft);
+    background:linear-gradient(180deg, #fbfdfc 0%, #ffffff 100%);
+  }
   .q-head{
-    display: flex; align-items: flex-start; gap: 12px;
-    margin-bottom: 12px;
+    display:flex; align-items:flex-start; gap:14px; margin-bottom:14px;
   }
   .q-num{
-    flex: 0 0 auto;
-    min-width: 34px; height: 34px; padding: 0 10px;
-    border-radius: 10px;
-    background: var(--primary-soft); color: var(--primary-2);
-    font-weight: 800; font-size: 14px;
-    display: grid; place-items: center;
+    flex:0 0 auto;
+    width:38px; height:38px;
+    border-radius:12px;
+    background:#f0f5f3;
+    color:var(--primary-deep);
+    display:grid; place-items:center;
+    font-weight:800; font-size:14.5px;
+    transition:all .3s;
   }
   .q.answered .q-num{
-    background: var(--primary); color: #fff;
+    background:linear-gradient(135deg, var(--primary), var(--primary-deep));
+    color:#fff;
+    box-shadow:0 6px 14px var(--primary-glow);
+    animation:pop .35s ease;
   }
-  .q-title{
-    font-weight: 700; font-size: 16px; color: var(--ink);
-    line-height: 1.5; flex: 1;
+  @keyframes pop{
+    0%{ transform:scale(.85);}
+    60%{ transform:scale(1.1);}
+    100%{ transform:scale(1);}
   }
-  .q-hint{
-    font-size: 13px; color: var(--muted); margin-top: 4px; font-weight: 400;
+  .q-title{ flex:1; min-width:0; }
+  .q-title h4{
+    margin:0; font-size:16px; font-weight:700; color:var(--ink);
+    line-height:1.55;
   }
+  .q-statement{
+    font-size:14.5px; color:var(--ink-2);
+    line-height:1.8; margin-top:6px;
+    font-family:"Amiri", "Tajawal", serif;
+    font-style:italic;
+  }
+  .q-statement::before{
+    content:"\201D"; font-size:30px; line-height:0; vertical-align:-12px;
+    color:var(--primary); margin-left:4px;
+  }
+  .q-hint{ font-size:13px; color:var(--muted); margin-top:6px; line-height:1.6;}
 
-  .options{ display: flex; flex-direction: column; gap: 8px; }
+  .options{ display:flex; flex-direction:column; gap:8px; }
   .option{
-    display: flex; align-items: flex-start; gap: 12px;
-    padding: 11px 14px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    cursor: pointer;
-    transition: all .15s;
-    background: #fff;
+    display:flex; align-items:flex-start; gap:12px;
+    padding:12px 14px;
+    border:1.5px solid var(--line);
+    border-radius:var(--radius-sm);
+    cursor:pointer;
+    background:#fff;
+    transition:all .25s cubic-bezier(.2,.8,.2,1);
+    position:relative; overflow:hidden;
   }
-  .option:hover{ border-color: var(--primary); background: #fafefd; }
-  .option input{ display: none; }
+  .option:hover{
+    border-color:var(--primary);
+    background:#f7fbfa;
+    transform:translateX(-3px);
+  }
+  .option input{ display:none; }
   .option .dot{
-    flex: 0 0 auto;
-    width: 20px; height: 20px; border-radius: 50%;
-    border: 2px solid #c5d2db;
-    margin-top: 2px;
-    display: grid; place-items: center;
-    transition: all .15s;
+    flex:0 0 auto; width:22px; height:22px;
+    border-radius:50%; border:2px solid #c5d2db;
+    margin-top:2px; display:grid; place-items:center;
+    transition:all .25s;
   }
   .option .dot::after{
-    content: ""; width: 8px; height: 8px; border-radius: 50%;
-    background: transparent; transition: all .15s;
+    content:""; width:10px; height:10px; border-radius:50%;
+    background:transparent; transition:all .25s;
   }
   .option.selected{
-    border-color: var(--primary);
-    background: var(--primary-soft);
+    border-color:var(--primary);
+    background:linear-gradient(135deg, var(--primary-soft) 0%, #f7fbfa 100%);
+    box-shadow:0 4px 14px var(--primary-glow);
   }
-  .option.selected .dot{ border-color: var(--primary); }
-  .option.selected .dot::after{ background: var(--primary); }
-  .option-body{ flex: 1; min-width: 0; }
-  .option-text{ font-size: 14.5px; color: var(--ink); line-height: 1.55; }
+  .option.selected .dot{ border-color:var(--primary); }
+  .option.selected .dot::after{ background:var(--primary); transform:scale(1);}
+  .option-body{ flex:1; min-width:0;}
+  .option-text{ font-size:14.5px; color:var(--ink); line-height:1.6;}
   .option-score{
-    display: inline-block;
-    font-size: 12px; font-weight: 700;
-    color: var(--primary-2);
-    background: rgba(15,118,110,.08);
-    padding: 2px 8px; border-radius: 999px;
-    margin-inline-start: 8px;
+    display:inline-flex; align-items:center; justify-content:center;
+    min-width:26px; height:26px; padding:0 8px;
+    border-radius:8px;
+    background:rgba(95,168,150,.10);
+    color:var(--primary-deep);
+    font-weight:800; font-size:12.5px;
+    margin-inline-start:8px;
+  }
+  .option.selected .option-score{
+    background:var(--primary); color:#fff;
   }
 
-  /* ---------- Action bar ---------- */
+  /* ====== Action bar ====== */
   .action-bar{
-    position: sticky; bottom: 0; z-index: 10;
-    background: rgba(255,255,255,.95);
-    backdrop-filter: blur(10px);
-    border-top: 1px solid var(--line);
-    padding: 12px 18px;
-    margin: 14px -18px -18px;
+    position:sticky; bottom:0; z-index:10;
+    background:rgba(253,248,241,.92);
+    backdrop-filter:blur(14px);
+    border-top:1px solid var(--line);
+    padding:14px 18px;
+    margin:18px -18px -18px;
   }
   .action-inner{
-    max-width: var(--maxw); margin: 0 auto;
-    display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+    max-width:var(--maxw); margin:0 auto;
+    display:flex; gap:10px; align-items:center; flex-wrap:wrap;
   }
   .btn{
-    border: 1px solid var(--line);
-    background: #fff; color: var(--ink);
-    padding: 11px 18px;
-    border-radius: var(--radius-sm);
-    font: inherit; font-weight: 700; font-size: 14px;
-    cursor: pointer;
-    display: inline-flex; align-items: center; gap: 8px;
-    transition: all .15s;
+    border:1px solid var(--line); background:#fff; color:var(--ink);
+    padding:12px 20px;
+    border-radius:var(--radius-sm);
+    font:inherit; font-weight:700; font-size:14.5px;
+    cursor:pointer;
+    display:inline-flex; align-items:center; gap:8px;
+    transition:all .25s;
   }
-  .btn:hover{ border-color: var(--primary); color: var(--primary); }
-  .btn:disabled{ opacity: .5; cursor: not-allowed; }
+  .btn:hover{ border-color:var(--primary); color:var(--primary); transform:translateY(-1px);}
+  .btn:disabled{ opacity:.5; cursor:not-allowed; transform:none;}
   .btn.primary{
-    background: linear-gradient(135deg, var(--primary), var(--primary-2));
-    color: #fff; border-color: transparent;
-    box-shadow: 0 6px 18px rgba(15,118,110,.30);
+    background:linear-gradient(135deg, var(--primary), var(--primary-deep));
+    color:#fff; border-color:transparent;
+    box-shadow:0 8px 20px var(--primary-glow);
   }
-  .btn.primary:hover{ filter: brightness(1.05); color: #fff; }
-  .btn.danger{ color: var(--danger); }
-  .btn.danger:hover{ border-color: var(--danger); color: var(--danger); }
-  .btn svg{ width: 16px; height: 16px; }
+  .btn.primary:hover{ filter:brightness(1.05); color:#fff; transform:translateY(-1px);}
+  .btn.danger{ color:var(--danger);}
+  .btn.danger:hover{ border-color:var(--danger); color:var(--danger);}
+  .btn svg{ width:16px; height:16px;}
 
-  /* ---------- Result modal ---------- */
-  .modal-backdrop{
-    position: fixed; inset: 0;
-    background: rgba(15, 29, 42, .55);
-    backdrop-filter: blur(6px);
-    z-index: 100;
-    display: none; align-items: center; justify-content: center;
-    padding: 16px;
+  .save-status{
+    font-size:12.5px; color:var(--muted); font-weight:500;
+    display:inline-flex; align-items:center; gap:6px;
   }
-  .modal-backdrop.show{ display: flex; }
+  .save-status .pulse-mini{
+    width:8px; height:8px; border-radius:50%;
+    background:var(--ok);
+    animation:pulse 2s ease-in-out infinite;
+  }
+
+
+  /* ====== Modal ====== */
+  .modal-backdrop{
+    position:fixed; inset:0;
+    background:rgba(45,62,80,.55);
+    backdrop-filter:blur(8px);
+    z-index:100;
+    display:none; align-items:center; justify-content:center;
+    padding:16px;
+    animation:fadeIn .25s ease;
+  }
+  @keyframes fadeIn{ from{opacity:0;} to{opacity:1;} }
+  .modal-backdrop.show{ display:flex;}
   .modal{
-    background: #fff;
-    border-radius: 18px;
-    box-shadow: var(--shadow-lg);
-    width: 100%; max-width: 720px;
-    max-height: 92vh; overflow: auto;
-    display: flex; flex-direction: column;
+    background:#fff;
+    border-radius:22px;
+    box-shadow:var(--shadow-lg);
+    width:100%; max-width:780px;
+    max-height:92vh; overflow:auto;
+    display:flex; flex-direction:column;
+    animation:popIn .35s cubic-bezier(.2,.8,.2,1);
+  }
+  @keyframes popIn{
+    from{opacity:0; transform:scale(.94);}
+    to{opacity:1; transform:scale(1);}
   }
   .modal-head{
-    padding: 16px 20px;
-    border-bottom: 1px solid var(--line);
-    display: flex; align-items: center; justify-content: space-between;
-    position: sticky; top: 0; background: #fff; z-index: 1;
+    padding:16px 20px;
+    border-bottom:1px solid var(--line);
+    display:flex; align-items:center; justify-content:space-between;
+    position:sticky; top:0; background:#fff; z-index:1;
   }
-  .modal-head h2{ margin: 0; font-size: 18px; }
-  .modal-body{ padding: 20px; }
+  .modal-head h2{ margin:0; font-size:18px;}
+  .modal-body{ padding:20px;}
   .modal-foot{
-    padding: 14px 20px;
-    border-top: 1px solid var(--line);
-    display: flex; gap: 10px; flex-wrap: wrap;
-    background: #fafbfc;
-    position: sticky; bottom: 0;
+    padding:14px 20px;
+    border-top:1px solid var(--line);
+    display:flex; gap:10px; flex-wrap:wrap;
+    background:#fafbfc;
+    position:sticky; bottom:0;
   }
 
-  /* ---------- Report card (the printable) ---------- */
+  /* ====== Report (printable) ====== */
   .report{
-    background: #fff;
-    color: #0f1d2a;
-    width: 794px;            /* A4 width @ 96dpi */
-    padding: 36px 40px;
-    font-family: "Tajawal", sans-serif;
-    direction: rtl;
-    box-sizing: border-box;
+    background:#fff; color:#0f1d2a;
+    width:794px; padding:36px 40px;
+    font-family:"Tajawal", sans-serif;
+    direction:rtl; box-sizing:border-box;
   }
   .report-head{
-    display: flex; align-items: center; justify-content: space-between;
-    border-bottom: 3px solid var(--primary);
-    padding-bottom: 16px; margin-bottom: 20px;
+    display:flex; align-items:center; justify-content:space-between;
+    border-bottom:3px solid var(--primary);
+    padding-bottom:16px; margin-bottom:20px;
   }
-  .report-brand{ display: flex; align-items: center; gap: 12px; }
+  .report.depression .report-head{ border-bottom-color:var(--depression);}
+  .report.anxiety .report-head{ border-bottom-color:var(--anxiety);}
+  .report-brand{ display:flex; align-items:center; gap:12px;}
   .report-logo{
-    width: 56px; height: 56px;
-    background: linear-gradient(135deg, var(--primary), var(--accent));
-    color: #fff; border-radius: 14px;
-    display: grid; place-items: center;
-    font-weight: 800; font-size: 26px;
+    width:60px; height:60px;
+    background:conic-gradient(from 220deg, var(--primary), var(--anxiety) 50%, var(--depression) 100%);
+    color:#fff; border-radius:16px;
+    display:grid; place-items:center;
+    font-weight:900; font-size:26px;
   }
-  .report-brand h1{ margin: 0; font-size: 20px; font-weight: 800; }
-  .report-brand p{ margin: 2px 0 0; font-size: 13px; color: var(--ink-2); }
-  .report-date{ text-align: left; font-size: 12px; color: var(--ink-2); }
+  .report-brand h1{ margin:0; font-size:20px; font-weight:800;}
+  .report-brand p{ margin:2px 0 0; font-size:13px; color:var(--ink-2);}
+  .report-date{ text-align:left; font-size:12px; color:var(--ink-2);}
 
-  .report-section{ margin-bottom: 20px; }
+  .report-section{ margin-bottom:20px;}
   .report-section h3{
-    margin: 0 0 10px;
-    font-size: 14px; font-weight: 800;
-    color: var(--primary-2);
-    border-inline-start: 4px solid var(--primary);
-    padding-inline-start: 10px;
+    margin:0 0 10px; font-size:14px; font-weight:800;
+    color:var(--primary-deep);
+    border-inline-start:4px solid var(--primary);
+    padding-inline-start:10px;
   }
+  .report.depression .report-section h3{ color:var(--depression-deep); border-color:var(--depression);}
+  .report.anxiety .report-section h3{ color:var(--anxiety-deep); border-color:var(--anxiety);}
+
   .pat-grid{
-    display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px;
-    font-size: 13.5px;
+    display:grid; grid-template-columns:1fr 1fr; gap:8px 20px;
+    font-size:13.5px;
   }
-  .pat-grid .row{ display: flex; gap: 6px; padding: 4px 0; border-bottom: 1px dashed #eef2f5;}
-  .pat-grid .row b{ color: var(--ink-2); min-width: 110px; font-weight: 600;}
+  .pat-grid .row{ display:flex; gap:6px; padding:4px 0; border-bottom:1px dashed #eef2f5;}
+  .pat-grid .row b{ color:var(--ink-2); min-width:110px; font-weight:600;}
 
   .score-hero{
-    display: flex; gap: 16px; align-items: stretch;
-    background: linear-gradient(135deg, var(--primary-soft), #eaf3f8);
-    border-radius: 14px;
-    padding: 20px;
-    margin-bottom: 16px;
+    display:flex; gap:16px; align-items:stretch;
+    background:linear-gradient(135deg, var(--primary-soft), #eaf3f8);
+    border-radius:14px;
+    padding:20px;
+    margin-bottom:16px;
   }
-  .score-circle{
-    width: 120px; height: 120px; flex: 0 0 auto;
-    border-radius: 50%;
-    background: #fff;
-    display: grid; place-items: center;
-    box-shadow: 0 6px 18px rgba(15,118,110,.18);
-    border: 4px solid var(--primary);
-  }
-  .score-num{ font-size: 42px; font-weight: 800; color: var(--primary-2); line-height: 1; }
-  .score-max{ font-size: 13px; color: var(--muted); margin-top: 4px; }
-  .score-info{ flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
-  .score-label{
-    display: inline-block; padding: 4px 12px;
-    border-radius: 999px; font-size: 13px; font-weight: 800;
-    width: fit-content;
-  }
-  .score-title{ font-size: 18px; font-weight: 800; color: var(--ink); }
-  .score-desc{ font-size: 13.5px; color: var(--ink-2); line-height: 1.6; }
+  .report.depression .score-hero{ background:linear-gradient(135deg, var(--depression-soft), #fef0eb);}
+  .report.anxiety .score-hero{ background:linear-gradient(135deg, var(--anxiety-soft), #efe9f7);}
 
-  /* severity colors */
+  .score-circle{
+    width:120px; height:120px; flex:0 0 auto;
+    border-radius:50%; background:#fff;
+    display:grid; place-items:center;
+    box-shadow:0 6px 18px rgba(95,168,150,.18);
+    border:4px solid var(--primary);
+  }
+  .report.depression .score-circle{ border-color:var(--depression); box-shadow:0 6px 18px rgba(232,150,135,.25);}
+  .report.anxiety .score-circle{ border-color:var(--anxiety); box-shadow:0 6px 18px rgba(157,133,196,.25);}
+  .score-num{ font-size:42px; font-weight:900; color:var(--primary-deep); line-height:1;}
+  .report.depression .score-num{ color:var(--depression-deep);}
+  .report.anxiety .score-num{ color:var(--anxiety-deep);}
+  .score-max{ font-size:13px; color:var(--muted); margin-top:4px;}
+  .score-info{ flex:1; display:flex; flex-direction:column; justify-content:center; gap:6px;}
+  .score-label{
+    display:inline-block; padding:4px 12px;
+    border-radius:999px; font-size:13px; font-weight:800;
+    width:fit-content;
+  }
+  .score-title{ font-size:18px; font-weight:800; color:var(--ink);}
+  .score-desc{ font-size:13.5px; color:var(--ink-2); line-height:1.7;}
   .sev-0{ background:#dcfce7; color:#15803d;}
   .sev-1{ background:#fef9c3; color:#a16207;}
   .sev-2{ background:#fed7aa; color:#c2410c;}
   .sev-3{ background:#fecaca; color:#b91c1c;}
   .sev-4{ background:#e0c3fc; color:#6b21a8;}
-
   .severity-bar{
-    display: flex; height: 28px; border-radius: 8px; overflow: hidden;
-    margin: 8px 0 6px; border: 1px solid var(--line);
+    display:flex; height:28px; border-radius:8px; overflow:hidden;
+    margin:8px 0 6px; border:1px solid var(--line);
   }
   .severity-bar > div{
-    flex: 1; display: grid; place-items: center;
-    font-size: 11px; font-weight: 700;
-    position: relative;
+    flex:1; display:grid; place-items:center;
+    font-size:11px; font-weight:700;
   }
   .severity-bar > div.active{
-    box-shadow: inset 0 0 0 3px var(--primary);
-    transform: scale(1.04); border-radius: 6px;
+    box-shadow:inset 0 0 0 3px var(--primary);
+    transform:scale(1.04); border-radius:6px;
   }
   .severity-legend{
-    display: flex; justify-content: space-between;
-    font-size: 10px; color: var(--muted); margin-bottom: 4px;
+    display:flex; justify-content:space-between;
+    font-size:10px; color:var(--muted); margin-bottom:4px;
   }
-
-  .answers-table{
-    width: 100%; border-collapse: collapse;
-    font-size: 12.5px;
-  }
-  .answers-table th, .answers-table td{
-    text-align: right;
-    padding: 7px 10px;
-    border-bottom: 1px solid #eef2f5;
-  }
-  .answers-table th{
-    background: #f4f7f9;
-    font-weight: 700; color: var(--ink-2); font-size: 12px;
-  }
+  .answers-table{ width:100%; border-collapse:collapse; font-size:12.5px;}
+  .answers-table th, .answers-table td{ text-align:right; padding:7px 10px; border-bottom:1px solid #eef2f5;}
+  .answers-table th{ background:#f4f7f9; font-weight:700; color:var(--ink-2); font-size:12px;}
   .answers-table td:last-child, .answers-table th:last-child{
-    text-align: center; font-weight: 700; color: var(--primary-2);
-    width: 60px;
+    text-align:center; font-weight:700; color:var(--primary-deep); width:60px;
   }
-  .answers-table td.answer-text{ color: var(--ink-2); }
-
-  .report-foot{
-    margin-top: 20px; padding-top: 14px;
-    border-top: 1px solid var(--line);
-    font-size: 11px; color: var(--muted);
-    line-height: 1.6;
-  }
+  .answers-table td.answer-text{ color:var(--ink-2);}
   .signatures{
-    display: grid; grid-template-columns: 1fr 1fr; gap: 30px;
-    margin: 24px 0 14px;
+    display:grid; grid-template-columns:1fr 1fr; gap:30px; margin:24px 0 14px;
   }
-  .sig-box{
-    border-top: 1px solid var(--ink-2);
-    padding-top: 6px;
-    font-size: 12px; color: var(--ink-2);
-    text-align: center;
+  .sig-box{ border-top:1px solid var(--ink-2); padding-top:6px; font-size:12px; color:var(--ink-2); text-align:center;}
+  .report-foot{
+    margin-top:20px; padding-top:14px;
+    border-top:1px solid var(--line);
+    font-size:11px; color:var(--muted); line-height:1.7;
   }
 
-  /* notice (privacy) */
-  .notice{
-    display: flex; gap: 10px; align-items: flex-start;
-    background: #f0f9ff; border: 1px solid #bae6fd;
-    color: #075985; padding: 12px 14px; border-radius: 12px;
-    font-size: 13px; line-height: 1.6;
-  }
-  .notice svg{ flex: 0 0 auto; margin-top: 2px; }
-
+  /* ====== Toast ====== */
   .toast{
-    position: fixed; bottom: 80px; right: 50%; transform: translateX(50%);
-    background: var(--ink); color: #fff;
-    padding: 10px 16px; border-radius: 10px;
-    font-size: 13.5px; font-weight: 600;
-    box-shadow: var(--shadow-lg);
-    opacity: 0; pointer-events: none;
-    transition: opacity .25s, transform .25s;
-    z-index: 200;
+    position:fixed; bottom:90px; left:50%;
+    transform:translateX(-50%) translateY(20px);
+    background:var(--ink); color:#fff;
+    padding:12px 20px; border-radius:12px;
+    font-size:14px; font-weight:600;
+    box-shadow:var(--shadow-lg);
+    opacity:0; pointer-events:none;
+    transition:all .3s ease; z-index:200;
   }
-  .toast.show{ opacity: 1; transform: translateX(50%) translateY(-6px); }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0);}
 
-  /* small screens */
-  @media (max-width: 640px){
-    .topbar-inner{ padding: 10px 14px; }
-    .brand-title{ font-size: 14.5px; }
-    .brand-sub{ display: none; }
-    .page{ padding: 14px; }
-    .card-pad, .q{ padding: 14px 16px; }
-    .action-bar{ margin: 14px -14px -14px; padding: 10px 14px; }
-    .btn{ padding: 10px 14px; font-size: 13.5px; }
-    .modal{ max-height: 96vh; }
+  /* ====== Notice ====== */
+  .notice{
+    margin-top:14px; padding:14px 16px;
+    background:rgba(95,168,150,.08);
+    border:1px solid rgba(95,168,150,.20);
+    border-radius:14px;
+    color:var(--primary-deep);
+    font-size:13.5px; line-height:1.7;
+    display:flex; gap:10px; align-items:flex-start;
   }
+  .notice svg{ flex:0 0 auto; margin-top:2px;}
 
-  /* Print fallback */
+  /* ====== Hidden helper ====== */
+  .hidden{ display:none !important;}
+
+  /* ====== Mobile ====== */
+  @media (max-width:640px){
+    .topbar-inner{ padding:10px 14px;}
+    .brand-sub{ display:none;}
+    .page{ padding:14px;}
+    .hero{ padding:20px 8px 14px;}
+    .scale-card{ padding:22px 18px;}
+    .q{ padding:14px 16px;}
+    .action-bar{ margin:14px -14px -14px; padding:12px 14px;}
+    .btn{ padding:11px 16px; font-size:13.5px;}
+  }
   @media print{
-    body{ background: #fff; }
-    .topbar, .action-bar, .progress-wrap, .modal-foot, .modal-head .icon-btn{ display: none !important; }
+    body{ background:#fff;}
+    .topbar, .action-bar, .modal-foot, .modal-head .icon-btn, .blob{ display:none !important;}
   }
 </style>
 </head>
+
+
 <body>
+<div class="blob b1"></div>
+<div class="blob b2"></div>
+<div class="blob b3"></div>
 
-<!-- ============== Header ============== -->
-<header class="topbar">
-  <div class="topbar-inner">
-    <div class="brand">
-      <div class="logo" aria-hidden="true">H</div>
-      <div class="brand-text">
-        <div class="brand-title">مقياس هاميلتون لتقييم الاكتئاب</div>
-        <div class="brand-sub">HAM-D 17 — أداة سريرية معتمدة</div>
-      </div>
-    </div>
-    <div class="top-actions">
-      <button class="icon-btn" id="exportBtn" title="تصدير البيانات (JSON)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
-      </button>
-      <button class="icon-btn danger-icon" id="resetBtn" title="حذف كل البيانات">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
-      </button>
-    </div>
-  </div>
-</header>
-
-<!-- ============== Page ============== -->
-<main class="page">
-
-  <!-- Progress -->
-  <div class="progress-wrap">
-    <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
-    <div class="progress-text"><span id="progText">0 / 17</span> سؤال</div>
-  </div>
-
-  <!-- Intro & patient info -->
-  <section class="card intro">
-    <div class="card-pad">
-      <h1>مقياس هاميلتون لتقييم شدة الاكتئاب</h1>
-      <p>
-        أداة تشخيصية سريرية مكوّنة من 17 بنداً يُكملها الفاحص بناءً على المقابلة مع المريض،
-        وتُستخدم على نطاق واسع لقياس شدّة أعراض الاكتئاب ومتابعة الاستجابة للعلاج.
-        املأ بيانات المريض ثم أجب عن جميع البنود — تُحفظ إجاباتك تلقائياً على هذا الجهاز فقط.
-      </p>
-
-      <div class="meta">
-        <div class="meta-field">
-          <label for="pName">اسم المريض / الرمز</label>
-          <input id="pName" type="text" placeholder="مثال: أ.م. أو رقم الملف" autocomplete="off"/>
-        </div>
-        <div class="meta-field">
-          <label for="pAge">العمر</label>
-          <input id="pAge" type="number" min="0" max="120" placeholder="بالسنوات" autocomplete="off"/>
-        </div>
-        <div class="meta-field">
-          <label for="pGender">الجنس</label>
-          <select id="pGender">
-            <option value="">— اختر —</option>
-            <option value="ذكر">ذكر</option>
-            <option value="أنثى">أنثى</option>
-          </select>
-        </div>
-        <div class="meta-field">
-          <label for="pClinician">اسم الفاحص</label>
-          <input id="pClinician" type="text" placeholder="الطبيب / الأخصائي" autocomplete="off"/>
-        </div>
-        <div class="meta-field">
-          <label for="pDate">تاريخ التقييم</label>
-          <input id="pDate" type="date"/>
+<div class="app">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="goHomeBtn">
+        <div class="logo" aria-hidden="true">H</div>
+        <div class="brand-text">
+          <div class="brand-title">مقاييس هاميلتون النفسية</div>
+          <div class="brand-sub">تقييم القلق والاكتئاب &mdash; بصياغة ودودة بضمير المتكلم</div>
         </div>
       </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="exportBtn" title="تصدير البيانات (JSON)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+        </button>
+        <button class="icon-btn" id="resetBtn" title="حذف كل البيانات">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
 
-      <div style="margin-top:14px" class="notice">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+  <main class="page">
+
+    <!-- =================== WELCOME =================== -->
+    <section class="welcome" id="welcomeView">
+      <div class="hero">
+        <span class="greet"><span class="dot"></span> مرحباً بك في رحلة التقييم</span>
+        <h1>كيف تشعر اليوم؟</h1>
+        <p>
+          أنت في مكان آمن ومحفوف بالاهتمام. اختر المقياس الذي يعبّر عن ما تشعر به الآن،
+          وسنرافقك خطوة بخطوة بأسئلة بسيطة وودودة. لا توجد إجابات صحيحة أو خاطئة &mdash;
+          فقط ما تشعر به أنت.
+        </p>
+      </div>
+
+      <div class="scales">
+        <article class="scale-card depression" data-scale="hamd" tabindex="0" role="button" aria-label="بدء تقييم الاكتئاب">
+          <div id="resumeHamd"></div>
+          <div class="scale-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </div>
+          <h2>مقياس الاكتئاب</h2>
+          <div class="sub">Hamilton Depression Rating Scale</div>
+          <p>إذا كنت تشعر بالحزن، فقدان الاهتمام، الإرهاق، أو صعوبات في النوم والمزاج &mdash; هذا المقياس يساعدك على وصف ما تشعر به بدقّة.</p>
+          <div class="meta">
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg> 17 سؤال</span>
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> 5&ndash;7 دقائق</span>
+          </div>
+          <span class="cta">ابدأ التقييم
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </span>
+        </article>
+
+        <article class="scale-card anxiety" data-scale="hama" tabindex="0" role="button" aria-label="بدء تقييم القلق">
+          <div id="resumeHama"></div>
+          <div class="scale-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4 12 14.01l-3-3"/></svg>
+          </div>
+          <h2>مقياس القلق</h2>
+          <div class="sub">Hamilton Anxiety Rating Scale</div>
+          <p>إذا كنت تعاني من توتّر، خوف، تسارع نبضات قلبك، أو أعراض جسدية مرتبطة بالقلق &mdash; هذا المقياس مصمَّم لفهم ما تشعر به.</p>
+          <div class="meta">
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg> 14 سؤال</span>
+            <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> 4&ndash;6 دقائق</span>
+          </div>
+          <span class="cta">ابدأ التقييم
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </span>
+        </article>
+      </div>
+
+      <div class="reassure">
+        <div class="ic" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>
+        </div>
         <div>
-          <b>الخصوصية أولاً:</b> جميع البيانات تُخزَّن محلياً في متصفحك فقط (localStorage)
-          ولا تُرسَل إلى أي خادم. يمكنك التصدير أو الحذف الكامل في أي وقت.
+          <h4>خصوصيّتك مهمّة لنا</h4>
+          <p>كل إجاباتك تُحفظ على جهازك فقط، ولا تُرسَل إلى أي خادم. يمكنك تصدير بياناتك أو حذفها بالكامل في أي لحظة.</p>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Questions -->
-  <section class="card" id="qCard">
-    <div id="questions"></div>
-  </section>
 
-  <!-- Action bar -->
-  <div class="action-bar">
-    <div class="action-inner">
-      <button class="btn primary" id="calcBtn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-        احسب النتيجة وأنشئ التقرير
-      </button>
-      <button class="btn" id="saveBtn">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg>
-        حفظ يدوي
-      </button>
-      <span style="flex:1"></span>
-      <span class="progress-text" id="autosaveStatus" style="color:var(--muted); font-weight:500;">يُحفظ تلقائياً</span>
-    </div>
-  </div>
-</main>
+    <!-- =================== ASSESSMENT =================== -->
+    <section class="assessment hidden" id="assessmentView">
+      <div class="assess-head">
+        <div class="row1">
+          <button class="back-btn" id="backBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            تغيير المقياس
+          </button>
+          <span class="scale-tag" id="scaleTag"><span class="dot"></span> <span id="scaleTagLabel"></span></span>
+        </div>
+        <h2 class="assess-title" id="assessTitle"></h2>
+        <p class="assess-sub" id="assessSub"></p>
+        <div class="progress-row">
+          <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+          <span class="progress-text"><span id="progText">0 / 0</span></span>
+        </div>
+        <div class="encourage" id="encourage"></div>
+      </div>
 
-<!-- ============== Result modal ============== -->
+      <div class="info-card" id="infoCard">
+        <div class="info-head" id="infoToggle">
+          <h3>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+            بياناتك (اختيارية)
+          </h3>
+          <span class="toggle">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </span>
+        </div>
+        <div class="info-body">
+          <div class="info-grid">
+            <div class="field">
+              <label for="pName">الاسم أو الرمز</label>
+              <input id="pName" type="text" placeholder="مثال: أ.م. أو رقم الملف" autocomplete="off"/>
+            </div>
+            <div class="field">
+              <label for="pAge">العمر</label>
+              <input id="pAge" type="number" min="0" max="120" placeholder="بالسنوات" autocomplete="off"/>
+            </div>
+            <div class="field">
+              <label for="pGender">الجنس</label>
+              <select id="pGender">
+                <option value="">&mdash; اختر &mdash;</option>
+                <option value="ذكر">ذكر</option>
+                <option value="أنثى">أنثى</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="pClinician">الفاحص (إن وُجد)</label>
+              <input id="pClinician" type="text" placeholder="الطبيب / الأخصائي" autocomplete="off"/>
+            </div>
+            <div class="field">
+              <label for="pDate">تاريخ التقييم</label>
+              <input id="pDate" type="date"/>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q-list" id="questions"></div>
+
+      <div class="action-bar">
+        <div class="action-inner">
+          <button class="btn primary" id="calcBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            عرض النتيجة والتقرير
+          </button>
+          <button class="btn" id="saveBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg>
+            حفظ
+          </button>
+          <span style="flex:1"></span>
+          <span class="save-status" id="saveStatus"><span class="pulse-mini"></span> يُحفظ تلقائياً</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- =================== Result Modal =================== -->
 <div class="modal-backdrop" id="resultModal" role="dialog" aria-modal="true">
   <div class="modal">
     <div class="modal-head">
-      <h2>التقرير النهائي</h2>
+      <h2>تقريرك الشخصي</h2>
       <button class="icon-btn" id="closeModal" title="إغلاق">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
       </button>
     </div>
-    <div class="modal-body" id="reportContainer">
-      <!-- Report rendered here -->
-    </div>
+    <div class="modal-body" id="reportContainer"></div>
     <div class="modal-foot">
       <button class="btn primary" id="downloadImg">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
-        تحميل التقرير كصورة
+        تحميل الصورة
       </button>
       <button class="btn" id="printReport">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/></svg>
@@ -589,230 +920,263 @@
 
 <div class="toast" id="toast"></div>
 
+
 <script>
-/* ===========================================================
-   Hamilton Depression Rating Scale (HAM-D 17)
-   Standard items and scoring per Hamilton M. (1960).
-   "A rating scale for depression". J Neurol Neurosurg Psychiatry.
-   =========================================================== */
+/* ============================================================
+   مقاييس هاميلتون: HAM-D 17 و HAM-A 14
+   جميع البنود مُعاد صياغتها بضمير المتكلّم لتكون موجّهة للمريض.
+   ============================================================ */
 
-const QUESTIONS = [
-  {
-    id: 1,
-    title: "المزاج المكتئب",
-    hint: "الحزن، اليأس، العجز، عدم القيمة الذاتية",
-    options: [
-      { score: 0, text: "غائب" },
-      { score: 1, text: "تظهر هذه الأحاسيس فقط عند الاستفسار عنها" },
-      { score: 2, text: "يُعبَّر عنها تلقائياً بصورة لفظية" },
-      { score: 3, text: "يُعبَّر عنها بصورة غير لفظية (تعبير الوجه، البكاء، نبرة الصوت، الميل للبكاء)" },
-      { score: 4, text: "يُعبَّر عنها بشكل عملي تلقائي وغير لفظي طوال الوقت تقريباً" }
-    ]
-  },
-  {
-    id: 2,
-    title: "الشعور بالذنب",
-    hint: "لوم الذات، الندم، الشعور بأنه يستحق العقاب",
-    options: [
-      { score: 0, text: "غائب" },
-      { score: 1, text: "لوم ذاتي، يشعر بأنه قد خذل الآخرين" },
-      { score: 2, text: "أفكار ذنب أو اجترار للأخطاء أو الأفعال السابقة" },
-      { score: 3, text: "المرض الحالي يُعدّ عقاباً، أوهام ذنب" },
-      { score: 4, text: "يسمع أصواتاً اتهامية أو تنديدية، أو يشاهد هلوسات بصرية مهدِّدة" }
-    ]
-  },
-  {
-    id: 3,
-    title: "الميول الانتحارية",
-    hint: "أفكار الموت أو إيذاء النفس",
-    options: [
-      { score: 0, text: "غائب" },
-      { score: 1, text: "يشعر بأن الحياة لا تستحق العيش" },
-      { score: 2, text: "يتمنى الموت أو يفكر بأي احتمال لموته" },
-      { score: 3, text: "أفكار أو تلميحات انتحارية" },
-      { score: 4, text: "محاولات انتحار (أي محاولة جدية يُسجَّل لها 4)" }
-    ]
-  },
-  {
-    id: 4,
-    title: "الأرق المبكر (صعوبة الدخول في النوم)",
-    hint: "خلال الساعة الأولى بعد الاستلقاء",
-    options: [
-      { score: 0, text: "لا يشكو من صعوبة في النوم" },
-      { score: 1, text: "يشكو أحياناً من صعوبة في الدخول في النوم — أكثر من نصف ساعة" },
-      { score: 2, text: "يشكو يومياً من صعوبة في الدخول في النوم" }
-    ]
-  },
-  {
-    id: 5,
-    title: "الأرق المتوسط (الاستيقاظ خلال الليل)",
-    hint: "اضطراب النوم في منتصف الليل",
-    options: [
-      { score: 0, text: "لا توجد صعوبة" },
-      { score: 1, text: "يشكو من اضطراب النوم خلال الليل" },
-      { score: 2, text: "يستيقظ خلال الليل — أي خروج من السرير يُسجَّل بـ2 (باستثناء قضاء الحاجة)" }
-    ]
-  },
-  {
-    id: 6,
-    title: "الأرق المتأخر (الاستيقاظ المبكر)",
-    hint: "الاستيقاظ في الساعات الأولى من الصباح",
-    options: [
-      { score: 0, text: "لا توجد صعوبة" },
-      { score: 1, text: "يستيقظ مبكراً ولكنه يعود إلى النوم" },
-      { score: 2, text: "يستيقظ مبكراً ولا يستطيع العودة إلى النوم" }
-    ]
-  },
-  {
-    id: 7,
-    title: "العمل والأنشطة",
-    hint: "الاهتمام والقدرة على أداء الأعمال اليومية",
-    options: [
-      { score: 0, text: "لا توجد صعوبة" },
-      { score: 1, text: "أفكار وأحاسيس بالعجز أو الإرهاق أو الضعف، تتعلق بالأنشطة، العمل أو الهوايات" },
-      { score: 2, text: "فقدان الاهتمام بالأنشطة أو الهوايات أو العمل، يُعبَّر عنها مباشرة من المريض أو يُلاحظها الفاحص" },
-      { score: 3, text: "نقص الوقت الفعلي المُمضَى في الأنشطة أو نقص الإنتاجية" },
-      { score: 4, text: "توقف عن العمل بسبب المرض الحالي" }
-    ]
-  },
-  {
-    id: 8,
-    title: "التباطؤ النفسي والحركي",
-    hint: "بطء التفكير والكلام، صعوبة التركيز، نقص النشاط الحركي",
-    options: [
-      { score: 0, text: "كلام وتفكير طبيعيان" },
-      { score: 1, text: "بطء طفيف خلال المقابلة" },
-      { score: 2, text: "بطء واضح خلال المقابلة" },
-      { score: 3, text: "صعوبة في إجراء المقابلة" },
-      { score: 4, text: "ذهول كامل" }
-    ]
-  },
-  {
-    id: 9,
-    title: "الهياج",
-    hint: "نشاط حركي زائد أو توتر مرئي",
-    options: [
-      { score: 0, text: "غائب" },
-      { score: 1, text: "تململ" },
-      { score: 2, text: "العبث باليدين، الشعر، إلخ" },
-      { score: 3, text: "تحرك مستمر، لا يستطيع الجلوس" },
-      { score: 4, text: "فرك اليدين، قضم الأظافر، شد الشعر، عض الشفاه" }
-    ]
-  },
-  {
-    id: 10,
-    title: "القلق النفسي",
-    hint: "التوتر النفسي والمخاوف الذهنية",
-    options: [
-      { score: 0, text: "لا قلق" },
-      { score: 1, text: "توتر ذاتي وانزعاج" },
-      { score: 2, text: "قلق متعلق بأمور ثانوية" },
-      { score: 3, text: "موقف قلِق يبدو في تعابير الوجه والكلام" },
-      { score: 4, text: "تُعبَّر المخاوف بشكل تلقائي" }
-    ]
-  },
-  {
-    id: 11,
-    title: "القلق الجسدي",
-    hint: "الأعراض الفسيولوجية: جفاف الفم، تعرّق، خفقان، صداع، فرط التنفس، اضطرابات الجهاز الهضمي",
-    options: [
-      { score: 0, text: "غائب" },
-      { score: 1, text: "خفيف" },
-      { score: 2, text: "متوسط" },
-      { score: 3, text: "شديد" },
-      { score: 4, text: "موهن — يعطّل الأنشطة" }
-    ]
-  },
-  {
-    id: 12,
-    title: "الأعراض الجسدية الهضمية",
-    hint: "فقدان الشهية، إحساس بالثقل في البطن، إمساك",
-    options: [
-      { score: 0, text: "لا توجد" },
-      { score: 1, text: "فقدان الشهية، يأكل دون تشجيع، إحساس ثقل في البطن" },
-      { score: 2, text: "صعوبة في تناول الطعام بدون إصرار من الآخرين، طلب أو حاجة لمليّنات أو أدوية للأمعاء أو للأعراض الهضمية" }
-    ]
-  },
-  {
-    id: 13,
-    title: "الأعراض الجسدية العامة",
-    hint: "ثقل في الأطراف، الظهر، الرأس؛ آلام عضلية؛ فقدان الطاقة والإرهاق",
-    options: [
-      { score: 0, text: "لا توجد" },
-      { score: 1, text: "ثقل في الأطراف أو الظهر أو الرأس، آلام في الظهر أو الرأس أو العضلات، فقدان طاقة وإرهاق" },
-      { score: 2, text: "أيّ من الأعراض السابقة بشكل واضح يُسجَّل بـ2" }
-    ]
-  },
-  {
-    id: 14,
-    title: "الأعراض التناسلية",
-    hint: "نقص الرغبة الجنسية، اضطرابات الدورة عند المرأة",
-    options: [
-      { score: 0, text: "غائب" },
-      { score: 1, text: "خفيف" },
-      { score: 2, text: "شديد" }
-    ]
-  },
-  {
-    id: 15,
-    title: "توهّم المرض",
-    hint: "الانشغال المفرط بالصحة الجسدية",
-    options: [
-      { score: 0, text: "غائب" },
-      { score: 1, text: "انشغال ذاتي بالجسد" },
-      { score: 2, text: "انشغال شديد بالصحة" },
-      { score: 3, text: "شكاوى متكررة، طلب مساعدة، إلخ" },
-      { score: 4, text: "أوهام توهم المرض" }
-    ]
-  },
-  {
-    id: 16,
-    title: "فقدان الوزن",
-    hint: "حسب التاريخ المرضي أو القياس الفعلي",
-    options: [
-      { score: 0, text: "لا فقدان وزن" },
-      { score: 1, text: "فقدان وزن محتمل مرتبط بالمرض الحالي" },
-      { score: 2, text: "فقدان وزن أكيد (حسب المريض)" }
-    ]
-  },
-  {
-    id: 17,
-    title: "البصيرة",
-    hint: "إدراك المريض لكونه مريضاً",
-    options: [
-      { score: 0, text: "يُقرّ بأنه مكتئب ومريض" },
-      { score: 1, text: "يُقرّ بالمرض ولكن يَعزوه إلى سوء التغذية، المناخ، الإرهاق، فيروس، الحاجة للراحة، إلخ" },
-      { score: 2, text: "ينفي كونه مريضاً على الإطلاق" }
-    ]
-  }
+const HAMD = {
+  id: "hamd",
+  name: "مقياس هاميلتون للاكتئاب",
+  short: "HAM-D 17",
+  intro: "أجب عن الأسئلة التالية بصدق وراحة. اختر العبارة الأقرب إلى ما تشعر به في الأيام السبعة الأخيرة.",
+  cssClass: "depression",
+  questions: [
+    { id:1, title:"المزاج",
+      statement:"كيف أشعر تجاه الحياة عموماً؟",
+      hint:"الحزن، اليأس، فقدان الأمل",
+      options:[
+        {score:0, text:"لا أشعر بالحزن، ومزاجي طبيعي"},
+        {score:1, text:"أحياناً أشعر بالحزن، لكن غالباً عندما يسألني أحدهم"},
+        {score:2, text:"أشعر بالحزن وأتحدّث عنه دون أن يطلب منّي أحد"},
+        {score:3, text:"حزني واضح في ملامحي ونبرة صوتي وأحياناً أبكي"},
+        {score:4, text:"أشعر بالحزن واليأس طوال الوقت تقريباً، ويظهر في كل تصرّفاتي"}
+      ]},
+    { id:2, title:"الشعور بالذنب",
+      statement:"هل ألوم نفسي على أشياء حدثت؟",
+      options:[
+        {score:0, text:"لا أشعر بالذنب"},
+        {score:1, text:"ألوم نفسي، وأشعر أنّي خذلت من حولي"},
+        {score:2, text:"تراودني أفكار حول أخطاء ارتكبتها وأجترّها كثيراً"},
+        {score:3, text:"أشعر أنّ ما يحدث لي عقاب على شيء فعلته"},
+        {score:4, text:"أسمع أصواتاً تتّهمني، أو أرى أشياء مخيفة لا يراها غيري"}
+      ]},
+    { id:3, title:"أفكار حول إيذاء النفس",
+      statement:"هل تراودني أفكار سلبية حول حياتي؟",
+      hint:"إن كنت تشعر بأنّك في خطر، تواصل فوراً مع شخص تثق به أو خط دعم نفسي.",
+      options:[
+        {score:0, text:"لا تراودني أيّ أفكار من هذا النوع"},
+        {score:1, text:"أحياناً أشعر أنّ الحياة لا تستحقّ العيش"},
+        {score:2, text:"أتمنّى لو أموت أو لا أستيقظ"},
+        {score:3, text:"تراودني أفكار أو نوايا لإيذاء نفسي"},
+        {score:4, text:"قمتُ فعلاً بمحاولة لإنهاء حياتي"}
+      ]},
+    { id:4, title:"صعوبة الدخول في النوم",
+      statement:"كيف أدخل إلى النوم في الليل؟",
+      options:[
+        {score:0, text:"أنام بسهولة عندما أستلقي"},
+        {score:1, text:"أحياناً أحتاج أكثر من نصف ساعة حتى أنام"},
+        {score:2, text:"أعاني كل ليلة من صعوبة في الدخول إلى النوم"}
+      ]},
+    { id:5, title:"اضطراب النوم خلال الليل",
+      statement:"كيف هو نومي خلال الليل؟",
+      options:[
+        {score:0, text:"أنام نوماً متّصلاً ومريحاً"},
+        {score:1, text:"أشعر بالقلق وعدم الراحة أثناء النوم"},
+        {score:2, text:"أستيقظ خلال الليل وأنهض من السرير"}
+      ]},
+    { id:6, title:"الاستيقاظ مبكراً",
+      statement:"هل أستيقظ قبل الموعد الذي أريده؟",
+      options:[
+        {score:0, text:"لا أعاني من ذلك"},
+        {score:1, text:"أستيقظ مبكراً ولكن أعود إلى النوم"},
+        {score:2, text:"أستيقظ مبكراً ولا أستطيع العودة إلى النوم"}
+      ]},
+    { id:7, title:"العمل والأنشطة",
+      statement:"كيف هو أدائي في عملي وأنشطتي اليوميّة؟",
+      options:[
+        {score:0, text:"أمارس أنشطتي وعملي كالمعتاد"},
+        {score:1, text:"أشعر بالإرهاق أو العجز عند التفكير في أعمالي"},
+        {score:2, text:"فقدتُ الاهتمام بأنشطتي وهواياتي وعملي"},
+        {score:3, text:"أمضي وقتاً أقلّ في عملي وأنشطتي ممّا اعتدتُ"},
+        {score:4, text:"توقّفتُ تماماً عن العمل بسبب ما أعاني"}
+      ]},
+    { id:8, title:"التباطؤ في التفكير والحركة",
+      statement:"هل أشعر أنّ تفكيري وحركتي أصبحا أبطأ؟",
+      options:[
+        {score:0, text:"أتحدّث وأفكّر بشكل طبيعي"},
+        {score:1, text:"أشعر أنّ تفكيري وكلامي أصبحا أبطأ قليلاً"},
+        {score:2, text:"أشعر ببطء واضح في تفكيري وكلامي"},
+        {score:3, text:"أجد صعوبة في متابعة الحديث أو الإجابة عن الأسئلة"},
+        {score:4, text:"أجد صعوبة شديدة جداً في الكلام أو الحركة"}
+      ]},
+    { id:9, title:"التململ والهياج",
+      statement:"هل أعاني من توتّر حركيّ أو عدم استقرار؟",
+      options:[
+        {score:0, text:"لا أشعر بذلك"},
+        {score:1, text:"أشعر ببعض التململ وعدم الاستقرار"},
+        {score:2, text:"أعبث بيديّ أو شعري دون وعي"},
+        {score:3, text:"لا أستطيع الجلوس في مكاني، أتحرّك باستمرار"},
+        {score:4, text:"أفرك يديّ أو أعضّ شفتيّ أو أقضم أظافري بشكل ملحوظ"}
+      ]},
+    { id:10, title:"القلق النفسي",
+      statement:"هل أشعر بالتوتّر والانزعاج الداخلي؟",
+      options:[
+        {score:0, text:"لا أشعر بالقلق"},
+        {score:1, text:"أشعر بتوتّر وانزعاج داخليّ"},
+        {score:2, text:"أقلق على أمور صغيرة في حياتي"},
+        {score:3, text:"قلقي واضح ويظهر في وجهي وكلامي"},
+        {score:4, text:"أعبّر عن مخاوفي وقلقي تلقائياً دون أن يسألني أحد"}
+      ]},
+    { id:11, title:"القلق الجسدي",
+      statement:"هل تظهر عليّ أعراض جسدية مرتبطة بالقلق؟",
+      hint:"جفاف الفم، التعرّق، الخفقان، الصداع، اضطرابات هضمية",
+      options:[
+        {score:0, text:"لا أعاني من أيّ من هذه الأعراض"},
+        {score:1, text:"أعاني منها بشكل خفيف"},
+        {score:2, text:"أعاني منها بشكل متوسط"},
+        {score:3, text:"أعاني منها بشكل شديد"},
+        {score:4, text:"تعطّل هذه الأعراض حياتي اليومية"}
+      ]},
+    { id:12, title:"الجهاز الهضمي",
+      statement:"كيف هي شهيّتي وعمل جهازي الهضمي؟",
+      options:[
+        {score:0, text:"شهيّتي طبيعية وهضمي جيّد"},
+        {score:1, text:"أفقد شهيّتي، أشعر بثقل في معدتي، آكل دون رغبة"},
+        {score:2, text:"أعاني من صعوبة شديدة في تناول الطعام، وأحتاج لأدوية للهضم"}
+      ]},
+    { id:13, title:"الأعراض الجسدية العامة",
+      statement:"هل أشعر بأعراض جسدية عامة؟",
+      hint:"ثقل في الأطراف، آلام عضلية، فقدان الطاقة",
+      options:[
+        {score:0, text:"لا أشعر بذلك"},
+        {score:1, text:"أشعر بثقل في الأطراف أو بآلام عضلية أو بفقدان الطاقة"},
+        {score:2, text:"أعاني من هذه الأعراض بشكل واضح ومتكرر"}
+      ]},
+    { id:14, title:"الجانب الجنسي / التناسلي",
+      statement:"هل لاحظتُ تغيّراً في رغبتي أو دورتي؟",
+      options:[
+        {score:0, text:"لا أعاني من ذلك"},
+        {score:1, text:"أعاني من بعض النقص في الرغبة الجنسية أو من اضطرابات خفيفة"},
+        {score:2, text:"أعاني من نقص شديد في الرغبة أو من اضطرابات تناسلية واضحة"}
+      ]},
+    { id:15, title:"القلق على الصحّة",
+      statement:"كم أنشغل بالتفكير في صحّتي وجسدي؟",
+      options:[
+        {score:0, text:"لا أنشغل بذلك"},
+        {score:1, text:"أنشغل أحياناً بالتفكير في صحّتي"},
+        {score:2, text:"أنشغل كثيراً بصحّتي وأخشى الأمراض"},
+        {score:3, text:"أتذمّر كثيراً من أعراض جسدية وأطلب المساعدة الطبيّة"},
+        {score:4, text:"مقتنع تماماً بأنّ لديّ مرضاً خطيراً"}
+      ]},
+    { id:16, title:"الوزن",
+      statement:"هل لاحظتُ تغيّراً في وزني مؤخراً؟",
+      options:[
+        {score:0, text:"لم أفقد من وزني"},
+        {score:1, text:"أعتقد أنّ وزني نقص قليلاً مؤخّراً"},
+        {score:2, text:"فقدتُ من وزني فقداناً ملحوظاً"}
+      ]},
+    { id:17, title:"إدراكي لحالتي",
+      statement:"كيف أرى حالتي الآن؟",
+      options:[
+        {score:0, text:"أعلم أنّني مكتئب وأحتاج إلى المساعدة"},
+        {score:1, text:"أعلم أنّ شيئاً ما يزعجني، لكنّي أعتقد أنّه بسبب الإرهاق أو سوء التغذية"},
+        {score:2, text:"لا أعتقد أنّ هناك أيّ مشكلة لديّ"}
+      ]}
+  ],
+  bands: [
+    {min:0,  max:7,  level:0, label:"طبيعي / لا اكتئاب", desc:"درجتك في المجال الطبيعي. لا تُشير إجاباتك إلى وجود اكتئاب جسيم. اعتنِ بنفسك واستمرّ في ممارسة ما يدعم صحّتك النفسية."},
+    {min:8,  max:13, level:1, label:"اكتئاب خفيف",        desc:"تظهر بعض الأعراض الخفيفة. التحدّث مع مختصّ نفسي قد يساعدك على فهم مشاعرك ومنحك أدوات للتعامل معها."},
+    {min:14, max:18, level:2, label:"اكتئاب متوسط",       desc:"تشير إجاباتك إلى أعراض متوسطة الشدّة. يُستحسن استشارة طبيب أو أخصائي نفسي لاستكشاف خيارات الدعم العلاجي والنفسي."},
+    {min:19, max:22, level:3, label:"اكتئاب شديد",         desc:"الأعراض شديدة وتستحقّ اهتماماً سريعاً. ننصحك بشدّة بالتواصل مع مختصّ في الصحّة النفسية في أقرب وقت."},
+    {min:23, max:99, level:4, label:"اكتئاب شديد جداً",    desc:"درجة عالية جداً تستوجب تقييماً طبّياً عاجلاً. أنت لست وحيداً، والتواصل الفوري مع طبيب نفسي أو خط دعم هو الخطوة الأهم الآن."}
+  ]
+};
+</script>
+
+
+<script>
+const HAMA_OPTS = [
+  {score:0, text:"لا أعاني من ذلك إطلاقاً"},
+  {score:1, text:"أعاني منه بشكل خفيف ولا يؤثّر على يومي كثيراً"},
+  {score:2, text:"أعاني منه بشكل متوسّط ويظهر يومياً تقريباً"},
+  {score:3, text:"أعاني منه بشكل شديد ويؤثّر على نشاطاتي"},
+  {score:4, text:"أعاني منه بشكل شديد جداً ويعطّل حياتي"}
 ];
 
-/* Severity bands per HAM-D 17 (commonly cited cutoffs) */
-const SEVERITY_BANDS = [
-  { min: 0,  max: 7,  level: 0, label: "طبيعي / لا اكتئاب",  desc: "الدرجة ضمن المجال الطبيعي. لا تُشير الأعراض الحالية إلى نوبة اكتئاب جسيمة. يُنصح بمتابعة الحالة عند ظهور أي تغيرات." },
-  { min: 8,  max: 13, level: 1, label: "اكتئاب خفيف",         desc: "تظهر أعراض اكتئابية خفيفة. يُستحسن إجراء تقييم سريري شامل، مع التركيز على المتابعة الدورية والدعم النفسي والتدخّلات السلوكية المعرفية عند الحاجة." },
-  { min: 14, max: 18, level: 2, label: "اكتئاب متوسط",        desc: "أعراض اكتئابية متوسطة الشدة تستوجب خطة علاجية واضحة قد تشمل العلاج النفسي و/أو العلاج الدوائي وفق التقييم السريري الفردي." },
-  { min: 19, max: 22, level: 3, label: "اكتئاب شديد",          desc: "أعراض اكتئابية شديدة تتطلب تدخلاً علاجياً سريعاً. يُنصح بمتابعة سريرية لصيقة، وتقييم الأفكار الانتحارية، والنظر في خيار العلاج الدوائي والعلاج النفسي معاً." },
-  { min: 23, max: 99, level: 4, label: "اكتئاب شديد جداً",     desc: "درجة عالية جداً تشير إلى اكتئاب شديد جداً مع احتمالية ارتفاع مخاطر إيذاء النفس. يُوصى بالتقييم الفوري لتحديد الحاجة للإيداع في المستشفى وللتدخل العلاجي المكثف." }
-];
+const HAMA = {
+  id: "hama",
+  name: "مقياس هاميلتون للقلق",
+  short: "HAM-A 14",
+  intro: "اختر العبارة الأقرب إلى ما تشعر به في الأيام السبعة الأخيرة. كلّ سؤال يصف مجموعة من الأعراض المرتبطة ببعضها.",
+  cssClass: "anxiety",
+  questions: [
+    { id:1, title:"المزاج القلِق",
+      statement:"أشعر بالتوتّر وتوقّع حدوث شيء سيّئ، وأكون سريع التهيّج.",
+      options:HAMA_OPTS },
+    { id:2, title:"التوتّر",
+      statement:"أشعر بتوتّر وإرهاق شديد، أرتعش بسهولة، وأبكي بسهولة، ولا أستطيع الاسترخاء.",
+      options:HAMA_OPTS },
+    { id:3, title:"المخاوف",
+      statement:"أخاف من أشياء معيّنة كالظلام، الوحدة، الأماكن المزدحمة، أو السفر.",
+      options:HAMA_OPTS },
+    { id:4, title:"اضطرابات النوم",
+      statement:"أعاني من صعوبة في النوم، أو أستيقظ متعباً، أو تراودني كوابيس وأحلام مزعجة.",
+      options:HAMA_OPTS },
+    { id:5, title:"الذاكرة والتركيز",
+      statement:"أجد صعوبة في التركيز، وأشعر بضعف في ذاكرتي.",
+      options:HAMA_OPTS },
+    { id:6, title:"المزاج المكتئب",
+      statement:"فقدتُ الاهتمام بالأشياء التي كنتُ أحبّها، وأشعر بالحزن والكآبة.",
+      options:HAMA_OPTS },
+    { id:7, title:"أعراض عضلية",
+      statement:"أعاني من آلام عضلية، تيبّس، ارتجاف، أو طحن أسناني.",
+      options:HAMA_OPTS },
+    { id:8, title:"أعراض حسّية",
+      statement:"أعاني من طنين في الأذن، عدم وضوح الرؤية، شعور بالحرارة أو البرودة، أو وخز في الجسم.",
+      options:HAMA_OPTS },
+    { id:9, title:"أعراض القلب والدورة الدموية",
+      statement:"يتسارع قلبي، أشعر بخفقان أو آلام في الصدر أو شعور بالإغماء.",
+      options:HAMA_OPTS },
+    { id:10, title:"أعراض الجهاز التنفسي",
+      statement:"أشعر بضيق في الصدر، اختناق، تنهّد، أو صعوبة في التنفّس.",
+      options:HAMA_OPTS },
+    { id:11, title:"الجهاز الهضمي",
+      statement:"أعاني من صعوبة في البلع، انتفاخ، آلام في البطن، حرقة، غثيان، إسهال أو إمساك.",
+      options:HAMA_OPTS },
+    { id:12, title:"الجهاز البولي والتناسلي",
+      statement:"أعاني من تكرار التبوّل، اضطرابات في الرغبة الجنسية، أو اضطرابات في الدورة الشهرية.",
+      options:HAMA_OPTS },
+    { id:13, title:"الأعراض اللاإرادية",
+      statement:"أعاني من جفاف الفم، التعرّق، الدوخة، الصداع، أو احمرار الوجه.",
+      options:HAMA_OPTS },
+    { id:14, title:"السلوك خلال الجلسة",
+      statement:"ألاحظ أنّني أتململ كثيراً، تتعرّق يداي، أتنهّد، وأبدو متوتّراً للآخرين.",
+      options:HAMA_OPTS }
+  ],
+  bands: [
+    {min:0,  max:7,  level:0, label:"لا قلق / قلق بسيط",  desc:"درجتك ضمن المجال الطبيعي. لا توجد علامات تُشير إلى اضطراب قلق، ومن الجيّد الاستمرار في رعاية صحّتك النفسية."},
+    {min:8,  max:14, level:1, label:"قلق خفيف",            desc:"تظهر أعراض قلق خفيفة. ممارسات الاسترخاء والتأمّل والنشاط البدني قد تكون مفيدة، والتحدّث مع مختصّ خيار جيّد."},
+    {min:15, max:23, level:2, label:"قلق متوسط",           desc:"درجة قلق متوسطة. يُستحسن استشارة مختصّ نفسي لاستكشاف العلاج المعرفي السلوكي أو خيارات الدعم الأخرى."},
+    {min:24, max:99, level:3, label:"قلق شديد",            desc:"درجة قلق عالية. ننصحك بشدّة بالتواصل مع طبيب أو أخصائي نفسي للحصول على تقييم وعلاج مناسب."}
+  ]
+};
 
-/* ===========================================================
+const SCALES = { hamd: HAMD, hama: HAMA };
+</script>
+
+
+<script>
+/* ============================================================
    State + persistence
-   =========================================================== */
-const STORAGE_KEY = "hamd17_state_v1";
+   ============================================================ */
+const STORAGE_KEY = "hamilton_app_v2";
 const state = {
-  patient: { name: "", age: "", gender: "", clinician: "", date: "" },
-  answers: {} // { qId: score }
+  patient: { name:"", age:"", gender:"", clinician:"", date:"" },
+  current: null,           /* "hamd" | "hama" | null */
+  answers: { hamd:{}, hama:{} }
 };
 
 function loadState(){
   try{
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return;
-    const parsed = JSON.parse(raw);
-    if (parsed.patient) Object.assign(state.patient, parsed.patient);
-    if (parsed.answers) state.answers = parsed.answers;
-  } catch(e){ console.warn("Could not load saved state:", e); }
+    if(!raw) return;
+    const p = JSON.parse(raw);
+    if(p.patient) Object.assign(state.patient, p.patient);
+    if(p.answers) state.answers = { hamd: p.answers.hamd||{}, hama: p.answers.hama||{} };
+  }catch(e){ console.warn("load state failed:", e); }
 }
 
 let saveTimer = null;
@@ -821,159 +1185,234 @@ function scheduleSave(){
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     try{
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      setStatus("تم الحفظ تلقائياً  ✓");
-    } catch(e){
-      setStatus("تعذّر الحفظ — تحقق من إعدادات المتصفح");
-    }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        patient: state.patient, answers: state.answers
+      }));
+      setStatus("تم الحفظ تلقائياً");
+    }catch(e){ setStatus("تعذّر الحفظ"); }
   }, 350);
 }
-
-function setStatus(text){
-  document.getElementById("autosaveStatus").textContent = text;
+function setStatus(t){
+  const el = document.getElementById("saveStatus");
+  if(el) el.innerHTML = '<span class="pulse-mini"></span> ' + t;
 }
 
-/* ===========================================================
-   Rendering
-   =========================================================== */
-function renderQuestions(){
+/* ============================================================
+   Welcome screen — show resume badges
+   ============================================================ */
+function refreshResumeBadges(){
+  ["hamd","hama"].forEach(sk => {
+    const cnt = Object.keys(state.answers[sk]||{}).length;
+    const total = SCALES[sk].questions.length;
+    const el = document.getElementById(sk === "hamd" ? "resumeHamd" : "resumeHama");
+    if(!el) return;
+    if(cnt > 0 && cnt < total){
+      el.innerHTML = `<span class="resume-badge">متابعة (${cnt}/${total})</span>`;
+    } else if(cnt === total){
+      el.innerHTML = `<span class="resume-badge" style="background:var(--ok);">مكتمل</span>`;
+    } else {
+      el.innerHTML = "";
+    }
+  });
+}
+
+function showWelcome(){
+  document.getElementById("welcomeView").classList.remove("hidden");
+  document.getElementById("assessmentView").classList.add("hidden");
+  state.current = null;
+  refreshResumeBadges();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+/* ============================================================
+   Assessment screen
+   ============================================================ */
+function startScale(scaleId){
+  state.current = scaleId;
+  const scale = SCALES[scaleId];
+
+  document.getElementById("welcomeView").classList.add("hidden");
+  document.getElementById("assessmentView").classList.remove("hidden");
+
+  /* tag */
+  const tag = document.getElementById("scaleTag");
+  tag.classList.remove("depression","anxiety");
+  tag.classList.add(scale.cssClass);
+  document.getElementById("scaleTagLabel").textContent = scale.short;
+
+  /* header */
+  document.getElementById("assessTitle").textContent = scale.name;
+  document.getElementById("assessSub").textContent = scale.intro;
+
+  renderQuestions(scale);
+  updateProgress();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function renderQuestions(scale){
   const root = document.getElementById("questions");
-  root.innerHTML = QUESTIONS.map(q => `
-    <div class="q ${state.answers[q.id] != null ? 'answered' : ''}" data-qid="${q.id}">
-      <div class="q-head">
-        <div class="q-num">${q.id}</div>
-        <div class="q-title">
-          ${q.title}
-          ${q.hint ? `<div class="q-hint">${q.hint}</div>` : ''}
+  const ans = state.answers[scale.id];
+  root.innerHTML = scale.questions.map((q, idx) => {
+    const cur = ans[q.id];
+    return `
+      <div class="q ${cur != null ? 'answered' : ''}" data-qid="${q.id}" style="animation-delay:${idx*30}ms">
+        <div class="q-head">
+          <div class="q-num">${q.id}</div>
+          <div class="q-title">
+            <h4>${q.title}</h4>
+            ${q.statement ? `<div class="q-statement">${q.statement}</div>` : ""}
+            ${q.hint ? `<div class="q-hint">${q.hint}</div>` : ""}
+          </div>
+        </div>
+        <div class="options" role="radiogroup" aria-label="${q.title}">
+          ${q.options.map(opt => {
+            const sel = cur === opt.score;
+            return `
+              <label class="option ${sel?'selected':''}" data-score="${opt.score}">
+                <input type="radio" name="q${q.id}" value="${opt.score}" ${sel?'checked':''}/>
+                <span class="dot"></span>
+                <span class="option-body">
+                  <span class="option-text">${opt.text}</span>
+                </span>
+                <span class="option-score">${opt.score}</span>
+              </label>
+            `;
+          }).join("")}
         </div>
       </div>
-      <div class="options" role="radiogroup" aria-label="${q.title}">
-        ${q.options.map(opt => {
-          const sel = state.answers[q.id] === opt.score;
-          return `
-            <label class="option ${sel ? 'selected' : ''}" data-score="${opt.score}">
-              <input type="radio" name="q${q.id}" value="${opt.score}" ${sel ? 'checked' : ''}/>
-              <span class="dot" aria-hidden="true"></span>
-              <span class="option-body">
-                <span class="option-text">${opt.text}</span>
-                <span class="option-score">${opt.score}</span>
-              </span>
-            </label>
-          `;
-        }).join('')}
-      </div>
-    </div>
-  `).join('');
+    `;
+  }).join("");
 
-  // attach listeners
-  root.querySelectorAll('.option').forEach(opt => {
-    opt.addEventListener('click', () => {
-      const qEl = opt.closest('.q');
+  root.querySelectorAll(".option").forEach(opt => {
+    opt.addEventListener("click", () => {
+      const qEl = opt.closest(".q");
       const qid = parseInt(qEl.dataset.qid, 10);
       const score = parseInt(opt.dataset.score, 10);
-      state.answers[qid] = score;
-
-      qEl.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
-      opt.classList.add('selected');
-      qEl.classList.add('answered');
-      const radio = opt.querySelector('input[type=radio]');
-      if (radio) radio.checked = true;
-
+      state.answers[scale.id][qid] = score;
+      qEl.querySelectorAll(".option").forEach(o => o.classList.remove("selected"));
+      opt.classList.add("selected");
+      qEl.classList.add("answered");
+      const r = opt.querySelector("input[type=radio]");
+      if(r) r.checked = true;
       updateProgress();
       scheduleSave();
     });
   });
 }
 
-function renderPatientInputs(){
-  const map = { name: "pName", age: "pAge", gender: "pGender", clinician: "pClinician", date: "pDate" };
-  Object.entries(map).forEach(([key, id]) => {
-    const el = document.getElementById(id);
-    el.value = state.patient[key] || "";
-    el.addEventListener('input', () => {
-      state.patient[key] = el.value;
-      scheduleSave();
-    });
-    el.addEventListener('change', () => {
-      state.patient[key] = el.value;
-      scheduleSave();
-    });
-  });
-
-  // default date = today if empty
-  if (!state.patient.date){
-    const t = new Date();
-    const iso = t.toISOString().slice(0, 10);
-    state.patient.date = iso;
-    document.getElementById("pDate").value = iso;
-  }
-}
+const ENCOURAGE = [
+  { at:25,  text:"بداية رائعة، خذ وقتك" },
+  { at:50,  text:"أنت في منتصف الطريق! تابع بهدوء" },
+  { at:75,  text:"اقتربتَ كثيراً، إنجاز جميل" },
+  { at:100, text:"أحسنت، أكملت كل الأسئلة" }
+];
 
 function updateProgress(){
-  const answered = Object.keys(state.answers).length;
-  const pct = Math.round((answered / QUESTIONS.length) * 100);
+  if(!state.current) return;
+  const scale = SCALES[state.current];
+  const ans = state.answers[scale.id];
+  const total = scale.questions.length;
+  const done = Object.keys(ans).length;
+  const pct = total ? Math.round((done/total)*100) : 0;
   document.getElementById("progFill").style.width = pct + "%";
-  document.getElementById("progText").textContent = `${answered} / ${QUESTIONS.length}`;
+  document.getElementById("progText").textContent = `${done} / ${total}`;
+  /* encouragement */
+  const enc = document.getElementById("encourage");
+  let msg = "";
+  for(const e of ENCOURAGE){ if(pct >= e.at) msg = e.text; }
+  if(msg && pct > 0){ enc.textContent = msg; enc.classList.add("show"); }
+  else enc.classList.remove("show");
 }
+</script>
 
-/* ===========================================================
-   Scoring
-   =========================================================== */
-function calculateScore(){
-  let total = 0;
-  for (const q of QUESTIONS){
-    if (state.answers[q.id] != null) total += state.answers[q.id];
+
+<script>
+/* ============================================================
+   Patient info + scoring
+   ============================================================ */
+function bindPatientInputs(){
+  const map = { name:"pName", age:"pAge", gender:"pGender", clinician:"pClinician", date:"pDate" };
+  Object.entries(map).forEach(([k, id]) => {
+    const el = document.getElementById(id);
+    if(!el) return;
+    el.value = state.patient[k] || "";
+    const fn = () => { state.patient[k] = el.value; scheduleSave(); };
+    el.addEventListener("input", fn);
+    el.addEventListener("change", fn);
+  });
+  if(!state.patient.date){
+    const t = new Date().toISOString().slice(0,10);
+    state.patient.date = t;
+    const el = document.getElementById("pDate");
+    if(el) el.value = t;
   }
-  return total;
 }
 
-function getSeverity(score){
-  return SEVERITY_BANDS.find(b => score >= b.min && score <= b.max) || SEVERITY_BANDS[SEVERITY_BANDS.length-1];
+function calcScore(scaleId){
+  const scale = SCALES[scaleId];
+  const ans = state.answers[scaleId];
+  let s = 0;
+  for(const q of scale.questions){
+    if(ans[q.id] != null) s += ans[q.id];
+  }
+  return s;
+}
+function maxScore(scaleId){
+  return SCALES[scaleId].questions.reduce((a,q)=>a+Math.max(...q.options.map(o=>o.score)),0);
+}
+function getBand(scaleId, score){
+  const bands = SCALES[scaleId].bands;
+  return bands.find(b => score >= b.min && score <= b.max) || bands[bands.length-1];
 }
 
-function maxPossible(){
-  return QUESTIONS.reduce((acc, q) => acc + Math.max(...q.options.map(o => o.score)), 0);
-}
-
-/* ===========================================================
+/* ============================================================
    Report rendering
-   =========================================================== */
+   ============================================================ */
+function escapeHtml(s){
+  if(s == null) return "";
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+                  .replace(/"/g,"&quot;").replace(/'/g,"&#039;");
+}
+
 function renderReport(){
-  const score = calculateScore();
-  const sev = getSeverity(score);
-  const max = maxPossible();
+  const scaleId = state.current;
+  const scale = SCALES[scaleId];
+  const score = calcScore(scaleId);
+  const band  = getBand(scaleId, score);
+  const max   = maxScore(scaleId);
   const p = state.patient;
 
-  const dateStr = p.date ? new Date(p.date).toLocaleDateString("ar-EG", { year: "numeric", month: "long", day: "numeric" }) : "—";
-  const generatedAt = new Date().toLocaleString("ar-EG", { dateStyle: "long", timeStyle: "short" });
+  const dateStr = p.date ? new Date(p.date).toLocaleDateString("ar-EG",{year:"numeric",month:"long",day:"numeric"}) : "—";
+  const generatedAt = new Date().toLocaleString("ar-EG",{dateStyle:"long", timeStyle:"short"});
 
-  const rows = QUESTIONS.map(q => {
-    const sc = state.answers[q.id];
+  const rows = scale.questions.map(q => {
+    const sc = state.answers[scaleId][q.id];
     const opt = q.options.find(o => o.score === sc);
     return `
       <tr>
-        <td style="width:34px; color: var(--muted);">${q.id}</td>
+        <td style="width:34px; color:var(--muted);">${q.id}</td>
         <td><b>${q.title}</b></td>
         <td class="answer-text">${opt ? opt.text : '<span style="color:#b91c1c;">— لم يُجَب —</span>'}</td>
-        <td>${sc != null ? sc : '—'}</td>
+        <td>${sc != null ? sc : "—"}</td>
       </tr>
     `;
-  }).join('');
+  }).join("");
 
-  const sevSegments = SEVERITY_BANDS.map(b => `
-    <div class="sev-${b.level} ${sev.level === b.level ? 'active' : ''}">
-      ${b.label}
-    </div>
-  `).join('');
+  const segs = scale.bands.map(b => `
+    <div class="sev-${b.level} ${band.level === b.level ? 'active' : ''}">${b.label}</div>
+  `).join("");
+
+  const legendNumbers = scale.bands.map(b => b.min).concat([max]);
+  const legendHtml = legendNumbers.map(n => `<span>${n}</span>`).join("");
 
   const html = `
-    <div class="report" id="reportRoot">
+    <div class="report ${scale.cssClass}" id="reportRoot">
       <div class="report-head">
         <div class="report-brand">
           <div class="report-logo">H</div>
           <div>
-            <h1>تقرير تقييم الاكتئاب</h1>
-            <p>مقياس هاميلتون لتقييم الاكتئاب — HAM-D 17</p>
+            <h1>${scale.name}</h1>
+            <p>${scale.short} — تقرير شخصي</p>
           </div>
         </div>
         <div class="report-date">
@@ -983,7 +1422,7 @@ function renderReport(){
       </div>
 
       <div class="report-section">
-        <h3>بيانات المريض</h3>
+        <h3>البيانات الشخصية</h3>
         <div class="pat-grid">
           <div class="row"><b>الاسم / الرمز:</b><span>${escapeHtml(p.name) || "—"}</span></div>
           <div class="row"><b>العمر:</b><span>${escapeHtml(p.age) || "—"}</span></div>
@@ -1002,16 +1441,13 @@ function renderReport(){
             </div>
           </div>
           <div class="score-info">
-            <span class="score-label sev-${sev.level}">${sev.label}</span>
-            <div class="score-title">التفسير السريري</div>
-            <div class="score-desc">${sev.desc}</div>
+            <span class="score-label sev-${band.level}">${band.label}</span>
+            <div class="score-title">التفسير</div>
+            <div class="score-desc">${band.desc}</div>
           </div>
         </div>
-
-        <div class="severity-legend">
-          <span>0</span><span>7</span><span>13</span><span>18</span><span>22</span><span>52</span>
-        </div>
-        <div class="severity-bar">${sevSegments}</div>
+        <div class="severity-legend">${legendHtml}</div>
+        <div class="severity-bar">${segs}</div>
       </div>
 
       <div class="report-section">
@@ -1036,107 +1472,123 @@ function renderReport(){
       </div>
 
       <div class="report-foot">
-        <b>إخلاء مسؤولية:</b> هذا التقرير أداة مساعدة في التقييم السريري وليس بديلاً عن الفحص الطبي المتخصص.
-        ينبغي تفسير النتائج في سياق المقابلة السريرية الكاملة والتاريخ المرضي للمريض.
-        المرجع: Hamilton M. (1960). A rating scale for depression. <i>Journal of Neurology, Neurosurgery &amp; Psychiatry</i>, 23(1), 56–62.
+        <b>إخلاء مسؤولية:</b> هذا التقرير أداة مساعدة للتقييم وليس بديلاً عن الفحص السريري المتخصّص.
+        ينبغي تفسير النتائج في سياق المقابلة السريرية الكاملة والتاريخ الطبي للمريض.
+        المرجع: Hamilton M. (1959, 1960). Hamilton Anxiety &amp; Depression Rating Scales.
       </div>
     </div>
   `;
-
   document.getElementById("reportContainer").innerHTML = html;
 }
 
-function escapeHtml(s){
-  if (s == null) return "";
-  return String(s)
-    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;").replace(/'/g, "&#039;");
-}
-
-/* ===========================================================
-   Image generation
-   =========================================================== */
+/* ============================================================
+   Image / Print / Export
+   ============================================================ */
 async function downloadAsImage(){
   const node = document.getElementById("reportRoot");
-  if (!node) return;
-
+  if(!node) return;
   const btn = document.getElementById("downloadImg");
   const orig = btn.innerHTML;
   btn.disabled = true;
   btn.innerHTML = "جارٍ توليد الصورة...";
-
   try{
     const canvas = await html2canvas(node, {
-      scale: 2,                  // high resolution
-      backgroundColor: "#ffffff",
-      useCORS: true,
-      logging: false,
-      windowWidth: node.scrollWidth,
-      windowHeight: node.scrollHeight
+      scale:2, backgroundColor:"#ffffff", useCORS:true, logging:false,
+      windowWidth: node.scrollWidth, windowHeight: node.scrollHeight
     });
     const dataUrl = canvas.toDataURL("image/png", 1.0);
-
-    const safeName = (state.patient.name || "patient").replace(/[^a-zA-Z0-9\u0600-\u06FF_-]/g, "_");
+    const safeName = (state.patient.name || "patient").replace(/[^a-zA-Z0-9\u0600-\u06FF_-]/g,"_");
     const dateTag = (state.patient.date || new Date().toISOString().slice(0,10));
     const a = document.createElement("a");
     a.href = dataUrl;
-    a.download = `HAM-D_${safeName}_${dateTag}.png`;
+    a.download = `${SCALES[state.current].short}_${safeName}_${dateTag}.png`;
     document.body.appendChild(a); a.click(); a.remove();
-
-    showToast("تم تحميل الصورة بنجاح ✓");
-  } catch(err){
-    console.error(err);
-    showToast("تعذّر توليد الصورة — حاول مجدداً");
-  } finally {
-    btn.disabled = false;
-    btn.innerHTML = orig;
+    showToast("تم تحميل الصورة بنجاح");
+  }catch(e){
+    console.error(e); showToast("تعذّر توليد الصورة");
+  }finally{
+    btn.disabled = false; btn.innerHTML = orig;
   }
 }
 
 function printReport(){
-  // Open new window with just the report — clean print
   const node = document.getElementById("reportRoot");
-  if (!node) return;
+  if(!node) return;
   const w = window.open("", "_blank");
-  if (!w){ showToast("اسمح بالنوافذ المنبثقة للطباعة"); return; }
-  w.document.write(`
-    <!doctype html><html lang="ar" dir="rtl"><head>
-      <meta charset="utf-8"/>
-      <title>تقرير HAM-D</title>
-      <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-      <style>
-        body{ margin:0; padding: 24px; font-family: "Tajawal", sans-serif; background:#fff; }
-        ${document.querySelector('style').textContent}
-        .report{ box-shadow: none; border: 1px solid #ddd; margin: 0 auto; }
-        @page{ size: A4; margin: 12mm; }
-      </style>
-    </head><body>
-      ${node.outerHTML}
-      <script>window.onload = () => { setTimeout(() => window.print(), 400); };<\/script>
-    </body></html>
-  `);
+  if(!w){ showToast("اسمح بالنوافذ المنبثقة للطباعة"); return; }
+  const css = document.querySelector("style").textContent;
+  w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head>
+    <meta charset="utf-8"/><title>تقرير</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+    <style>body{margin:0;padding:24px;font-family:"Tajawal",sans-serif;background:#fff;}
+    ${css}
+    .report{box-shadow:none;border:1px solid #ddd;margin:0 auto;}
+    @page{size:A4;margin:12mm;}</style></head>
+    <body>${node.outerHTML}
+    <script>window.onload=()=>{setTimeout(()=>window.print(),400);};<\/script>
+    </body></html>`);
   w.document.close();
 }
 
-/* ===========================================================
-   UI helpers
-   =========================================================== */
-function showToast(msg){
-  const t = document.getElementById("toast");
-  t.textContent = msg;
-  t.classList.add("show");
-  setTimeout(() => t.classList.remove("show"), 2200);
+function exportData(){
+  if(!Object.keys(state.answers.hamd).length && !Object.keys(state.answers.hama).length){
+    showToast("لا توجد بيانات للتصدير");
+    return;
+  }
+  const data = {
+    tool: "Hamilton Scales App",
+    exportedAt: new Date().toISOString(),
+    patient: state.patient,
+    hamd: {
+      answers: state.answers.hamd,
+      total: calcScore("hamd"),
+      severity: getBand("hamd", calcScore("hamd")).label
+    },
+    hama: {
+      answers: state.answers.hama,
+      total: calcScore("hama"),
+      severity: getBand("hama", calcScore("hama")).label
+    }
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const safeName = (state.patient.name || "patient").replace(/[^a-zA-Z0-9\u0600-\u06FF_-]/g,"_");
+  const dateTag = (state.patient.date || new Date().toISOString().slice(0,10));
+  a.href = url; a.download = `Hamilton_${safeName}_${dateTag}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+  showToast("تم تصدير البيانات");
 }
 
+function resetAll(){
+  if(!confirm("سيتم حذف جميع البيانات (بيانات المريض وإجابات المقياسين) من هذا الجهاز نهائياً. هل أنت متأكد؟")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  state.patient = { name:"", age:"", gender:"", clinician:"", date:"" };
+  state.answers = { hamd:{}, hama:{} };
+  bindPatientInputs();
+  showWelcome();
+  showToast("تم حذف جميع البيانات");
+}
+</script>
+
+
+<script>
+/* ============================================================
+   Modal + UI helpers
+   ============================================================ */
 function openResultModal(){
-  const answered = Object.keys(state.answers).length;
-  if (answered < QUESTIONS.length){
-    const remaining = QUESTIONS.filter(q => state.answers[q.id] == null).map(q => q.id);
-    const proceed = confirm(`لم يتم الإجابة على ${remaining.length} بنداً (${remaining.join("، ")}). هل تريد عرض التقرير الجزئي؟`);
-    if (!proceed){
-      // scroll to first unanswered
+  if(!state.current) return;
+  const scale = SCALES[state.current];
+  const ans = state.answers[state.current];
+  const total = scale.questions.length;
+  const done = Object.keys(ans).length;
+  if(done < total){
+    const remaining = scale.questions.filter(q => ans[q.id] == null).map(q => q.id);
+    const proceed = confirm(`لم تتم الإجابة على ${remaining.length} سؤال (${remaining.join("، ")}). هل تريد عرض التقرير الجزئي؟`);
+    if(!proceed){
       const first = document.querySelector(`.q[data-qid="${remaining[0]}"]`);
-      if (first) first.scrollIntoView({ behavior: "smooth", block: "center" });
+      if(first) first.scrollIntoView({behavior:"smooth", block:"center"});
       return;
     }
   }
@@ -1150,70 +1602,59 @@ function closeResultModal(){
   document.body.style.overflow = "";
 }
 
-function exportData(){
-  const data = {
-    tool: "HAM-D 17",
-    exportedAt: new Date().toISOString(),
-    patient: state.patient,
-    answers: state.answers,
-    totalScore: calculateScore(),
-    severity: getSeverity(calculateScore()).label
-  };
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  const safeName = (state.patient.name || "patient").replace(/[^a-zA-Z0-9\u0600-\u06FF_-]/g, "_");
-  const dateTag = (state.patient.date || new Date().toISOString().slice(0,10));
-  a.href = url;
-  a.download = `HAM-D_${safeName}_${dateTag}.json`;
-  document.body.appendChild(a); a.click(); a.remove();
-  URL.revokeObjectURL(url);
-  showToast("تم تصدير البيانات (JSON) ✓");
-}
-
-function resetAll(){
-  if (!confirm("سيتم حذف جميع البيانات (بيانات المريض والإجابات) من هذا الجهاز نهائياً. هل أنت متأكد؟")) return;
-  localStorage.removeItem(STORAGE_KEY);
-  state.patient = { name: "", age: "", gender: "", clinician: "", date: "" };
-  state.answers = {};
-  renderPatientInputs();
-  renderQuestions();
-  updateProgress();
-  showToast("تم حذف جميع البيانات ✓");
-}
-
 function newAssessment(){
-  if (!confirm("بدء تقييم جديد — سيتم مسح الإجابات الحالية. متابعة؟")) return;
-  state.answers = {};
-  // keep clinician, clear patient identity
-  state.patient.name = "";
-  state.patient.age = "";
-  state.patient.gender = "";
-  state.patient.date = new Date().toISOString().slice(0,10);
-  renderPatientInputs();
-  renderQuestions();
+  if(!state.current) return;
+  if(!confirm("بدء تقييم جديد بنفس المقياس — سيتم مسح الإجابات الحالية للمقياس الحالي. متابعة؟")) return;
+  state.answers[state.current] = {};
+  renderQuestions(SCALES[state.current]);
   updateProgress();
   closeResultModal();
   scheduleSave();
-  window.scrollTo({ top: 0, behavior: "smooth" });
+  window.scrollTo({top:0, behavior:"smooth"});
 }
 
-/* ===========================================================
+function showToast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"), 2400);
+}
+
+/* ============================================================
    Boot
-   =========================================================== */
+   ============================================================ */
 document.addEventListener("DOMContentLoaded", () => {
   loadState();
-  renderPatientInputs();
-  renderQuestions();
-  updateProgress();
+  bindPatientInputs();
+  refreshResumeBadges();
   setStatus("جاهز");
 
+  /* welcome cards */
+  document.querySelectorAll(".scale-card").forEach(card => {
+    const sk = card.dataset.scale;
+    card.addEventListener("click", () => startScale(sk));
+    card.addEventListener("keydown", e => {
+      if(e.key === "Enter" || e.key === " "){ e.preventDefault(); startScale(sk); }
+    });
+  });
+
+  /* nav */
+  document.getElementById("backBtn").addEventListener("click", showWelcome);
+  document.getElementById("goHomeBtn").addEventListener("click", showWelcome);
+
+  /* info card collapse */
+  const infoCard = document.getElementById("infoCard");
+  document.getElementById("infoToggle").addEventListener("click", () => {
+    infoCard.classList.toggle("open");
+  });
+
+  /* actions */
   document.getElementById("calcBtn").addEventListener("click", openResultModal);
   document.getElementById("saveBtn").addEventListener("click", () => {
     try{
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      showToast("تم الحفظ ✓");
-    } catch(e){ showToast("تعذّر الحفظ"); }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({patient:state.patient, answers:state.answers}));
+      showToast("تم الحفظ");
+    }catch(e){ showToast("تعذّر الحفظ"); }
   });
   document.getElementById("exportBtn").addEventListener("click", exportData);
   document.getElementById("resetBtn").addEventListener("click", resetAll);
@@ -1222,14 +1663,12 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("printReport").addEventListener("click", printReport);
   document.getElementById("newAssessment").addEventListener("click", newAssessment);
 
-  // close modal on backdrop click
+  /* close modal on backdrop */
   document.getElementById("resultModal").addEventListener("click", (e) => {
-    if (e.target.id === "resultModal") closeResultModal();
+    if(e.target.id === "resultModal") closeResultModal();
   });
-
-  // keyboard: Escape closes modal
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeResultModal();
+    if(e.key === "Escape") closeResultModal();
   });
 });
 </script>
